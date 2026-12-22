@@ -200,15 +200,14 @@
 
   const range = (e, short) => K.rangeText(e, short).replace(/–/g, '–\u2060'); // „5.–7.“ nicht am Strich umbrechen
 
-  /** Ein Termin im Wandkalender; ab 3 Tagen als Block mit Kopf, Zeitraum und Ende */
+  /** Ein Termin im Wandkalender; ab 3 Tagen als Block mit Titel, Zeitraum und Ort */
   function blockHtml(x) {
     const e = x.e, n = x.b - x.a + 1, place = K.placeText(e);
     const pos = `left:calc(${x.left * 100}% + 1px);width:calc(${x.width * 100}% - 2px);top:calc(${x.a - 1 + (x.top || 0)} * var(--row) + ${x.top ? 1.5 : 2}px);height:calc(${x.height || n} * var(--row) - ${x.height ? 2.5 : 3}px)`;
     const tip = K.esc(`${K.dateText(e)}: ${e.start_time ? K.timeText(e) + ' ' : ''}${withPlace(e)}`);
     const open = cls => `<div class="${cls}${x.height ? ' half' : ''}${x.lanes > 1 ? ' eng' : ''}${n < 3 && e.start_time ? ' zeit' : ''}${(K.byslug[e.grp] || {}).color2 ? ' duo' : ''}" style="${colors(e.grp)};${pos}" title="${tip}">`;
     if (n > 2) {
-      return open('wblock long') + `<div class="h">${html(e.title)}</div><div class="x">${range(e, x.lanes > 2)}${place ? '<br>' + html(place) : ''}</div>`
-        + (n > 4 ? `<div class="z">${K.untilText(e)}</div>` : '') + '</div>';
+      return open('wblock long') + `<div class="h">${html(e.title)}</div><div class="x">${range(e, x.lanes > 2)}${place ? '<br>' + html(place) : ''}</div></div>`;
     }
     return open('wblock') + `<div>${e.start_time ? `<span class="tm">${e.start_time}</span> ` : ''}<span class="tx">${html(e.title)}${place ? ` (${html(place)})` : ''}`
       + `${e.end_date && x.lanes < 3 ? `<br>${range(e)}` : ''}</span></div></div>`;
