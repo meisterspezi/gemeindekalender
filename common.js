@@ -9,15 +9,17 @@
     { slug: 'junge-erwachsene', label: 'Junge Erwachsene',      color: '#00729B' },
     { slug: 'maenner',          label: 'Männer',                color: '#1B3CC4' },
     { slug: 'frauen',           label: 'Frauen',                color: '#C4124F' },
-    { slug: 'ehepaare',         label: 'Ehepaare',              color: '#7A2AA8' },
     { slug: 'mission',          label: 'Mission und Konferenzen', color: '#74492A', includes: ['pastor'] },
   ];
-  /** Termine für Kinder und Jugend zugleich (Datenbank-Kürzel kinder-jugend): keine eigene Gruppe, gehören zu beiden und zeigen beide Farben */
-  const SHARED = { slug: 'kinder-jugend', label: 'Kinder und Jugend', color: '#16763A', color2: '#C24400' };
+  /** Termine für zwei Gruppen zugleich (Kürzel der Datenbank): keine eigene Gruppe, gehören zu beiden (of) und zeigen beide Farben */
+  const SHARED = [
+    { slug: 'kinder-jugend', label: 'Kinder und Jugend', of: ['kinder', 'jugend'] },
+    { slug: 'ehepaare', label: 'Männer und Frauen', of: ['maenner', 'frauen'] },
+  ].map(s => { const [a, b] = s.of.map(x => GROUPS.find(g => g.slug === x)); return { ...s, color: a.color, color2: b.color }; });
   const SELECTABLE = GROUPS.filter(g => !g.always).map(g => g.slug);
   const PRESETS = {
     gemeinde: { label: 'Nur Gemeinde', groups: ['mission'] },
-    familie: { label: 'Familie', groups: ['mission', 'kinder', 'jugend', 'ehepaare'] },
+    familie: { label: 'Familie', groups: ['mission', 'kinder', 'jugend', 'maenner', 'frauen'] },
     alles: { label: 'Alles', groups: SELECTABLE.slice() },
   };
   /** Gruppenname oder Kürzel -> Kürzel; frühere Namen gelten weiter (alte Excel-Dateien) */
@@ -28,15 +30,16 @@
   }
   /** Termine mit früherem Gruppenkürzel der heutigen Gruppe zuordnen; dbGrp behält den Wert aus der Datenbank */
   const mapGroups = events => events.map(e => ({ ...e, dbGrp: e.grp, grp: groupSlug(e.grp) || e.grp }));
-  /** Gruppenkürzel für den Abo-Link, inklusive der darin aufgegangenen Gruppen */
-  const feedGroups = selected => GROUPS.filter(g => selected.includes(g.slug)).flatMap(g => [g.slug, ...(g.includes || [])]);
+  /** Gruppenkürzel für den Abo-Link, inklusive der darin aufgegangenen Gruppen und gemeinsamer Termine */
+  const feedGroups = selected => GROUPS.filter(g => selected.includes(g.slug)).flatMap(g => [g.slug, ...(g.includes || [])])
+    .concat(SHARED.filter(s => s.of.some(x => selected.includes(x))).map(s => s.slug));
   const byslug = Object.fromEntries(GROUPS.concat(SHARED).map(g => [g.slug, g]));
 
-  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Freie-Baptisten-Termine und gemeinsamer Termine für Kinder und Jugend) */
+  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Freie-Baptisten-Termine und gemeinsamer Termine zweier Gruppen) */
   function visible(selected) {
     const v = new Set(selected.filter(s => SELECTABLE.includes(s)));
     v.add('fuer-alle');
-    if (v.has('kinder') || v.has('jugend')) v.add(SHARED.slug);
+    SHARED.forEach(s => { if (s.of.some(x => v.has(x))) v.add(s.slug); });
     return v;
   }
 

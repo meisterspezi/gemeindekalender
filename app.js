@@ -18,7 +18,10 @@
   };
   function parseSel(s) {
     if (s === 'alle') return K.PRESETS.alles.groups.slice();
-    return [...new Set(String(s || '').split(',').map(K.groupSlug))].filter(x => K.SELECTABLE.includes(x));
+    const list = String(s || '').split(',').map(K.groupSlug);
+    // frühere Einzelgruppe (z. B. „Ehepaare“): deren beide Gruppen wählen, falls noch keine davon gewählt ist
+    K.SHARED.forEach(x => { if (list.includes(x.slug) && !x.of.some(g => list.includes(g))) list.push(...x.of); });
+    return [...new Set(list)].filter(x => K.SELECTABLE.includes(x));
   }
   // „Mission und Konferenzen“ ist aus zwei Gruppen entstanden: bei früher gespeicherter Auswahl einmalig einblenden
   if (saved.g && !saved.muk && !state.sel.includes('mission')) state.sel.push('mission');
