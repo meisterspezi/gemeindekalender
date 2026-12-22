@@ -162,14 +162,14 @@ button { cursor: pointer; }
 .wblock.eng.fluss { border-left: 6px solid var(--c); padding: 0 2px 0 4px; hyphens: manual; }
 .wblock.fluss > div { display: block; height: auto; }
 .wblock.fluss .tm { display: inline-block; margin: 0 1px 1px -4px; padding: 0 3px 0 1px; border-radius: 0 3px 3px 0; font-size: 1em; }
-.wblock.long, .wblock.long.eng { justify-content: flex-start; padding: 0 0 4px; border-left-width: 4px; }
-.wblock.long .h { background: var(--c); color: #fff; padding: 5px 4px 6px; }
-.wblock.long .x { padding: 3px 4px 0 5px; font-weight: 600; }
-.wblock.long .z { margin-top: auto; padding-left: 5px; font-weight: 600; font-size: .92em; }
+.wblock.long, .wblock.long.eng { justify-content: flex-start; padding: 0 0 4px; border-left-width: 6px; --tint: color-mix(in srgb, var(--c) 12%, #fff); --tint2: color-mix(in srgb, var(--c2) 13%, #fff); } /* große Blöcke: nur Pastell, Gruppenfarbe am Rand */
+.wblock.long .h { padding: 5px 4px 2px 5px; }
+.wblock.long .x { padding: 0 4px 0 5px; font-weight: 500; }
+.wblock.long .z { margin-top: auto; padding-left: 5px; font-weight: 500; font-size: .92em; }
 /* Termine für zwei Gruppen: beide Farben nebeneinander */
 .wblock.duo { border-right: 9px solid var(--c2); background: linear-gradient(90deg, var(--tint) 50%, var(--tint2) 50%); }
-.wblock.long.duo, .wblock.half.duo { border-right-width: 4px; }
-.wblock.long.duo .h { background: linear-gradient(90deg, var(--c) 50%, var(--c2) 50%); }
+.wblock.long.duo { border-right-width: 6px; }
+.wblock.half.duo { border-right-width: 4px; }
 @media (max-width: 1250px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Abo */
