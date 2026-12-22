@@ -7,51 +7,38 @@
   <meta name="referrer" content="no-referrer">
   <title>Gemeindekalender – FBG Eichstätt</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='24' rx='4' fill='%231d4e5f'/%3E%3Crect x='3' y='5' width='26' height='7' rx='3' fill='%23c99a06'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=20261222c">
+  <link rel="stylesheet" href="style.css?v=20261222d">
 </head>
-<body>
+<body class="cal">
   <header class="top">
-    <div class="wrap brand">
+    <div class="wide brand">
       <img src="logo.png" class="logo" alt="Logo Freie Baptisten Eichstätt" width="64" height="64">
-      <div>
-        <p class="eyebrow" id="subtitle">Freie Baptistengemeinde Eichstätt</p>
+      <div class="titles">
         <h1 id="title">Gemeindekalender 2027</h1>
+        <p class="eyebrow"><span id="subtitle">Freie Baptistengemeinde Eichstätt</span> <span id="stand"></span></p>
       </div>
+      <nav class="actions" id="actions" aria-label="Hauptfunktionen" hidden>
+        <button class="action" id="btn-pdf">PDF drucken</button>
+        <button class="action primary" id="btn-abo" aria-expanded="false">Aufs Handy holen</button>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap" id="app" hidden>
-    <nav class="actions" aria-label="Hauptfunktionen">
-      <button class="action" data-go="ansicht" aria-pressed="true">
-        <span class="ico" aria-hidden="true">📅</span><span>Kalender ansehen</span>
-      </button>
-      <button class="action" id="btn-pdf">
-        <span class="ico" aria-hidden="true">📄</span><span>PDF herunterladen</span>
-      </button>
-      <button class="action" data-go="abo" aria-pressed="false">
-        <span class="ico" aria-hidden="true">📲</span><span>In meinen Kalender übernehmen</span>
-      </button>
-    </nav>
-
-    <section class="card filter" aria-labelledby="h-filter">
-      <h2 id="h-filter">Welche Gruppen möchten Sie sehen?</h2>
-      <div class="chips" role="group" aria-label="Gruppen"></div>
-      <label class="switch">
-        <input type="checkbox" id="ferien"> <span>Schulferien &amp; Feiertage Bayern im Hintergrund zeigen</span>
-      </label>
+  <main id="app" hidden>
+    <section class="filter" id="filter" aria-label="Gruppen auswählen">
+      <div class="wide">
+        <button class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="chips"></button>
+        <span class="filter-h">Gruppen ein- und ausblenden:</span>
+        <div class="chips" id="chips" role="group" aria-label="Gruppen"></div>
+      </div>
     </section>
 
     <section id="ansicht" class="panel">
-      <div class="viewbar">
-        <div class="viewinfo">
-          <span class="legend" id="legend"></span>
-          <span id="stand"></span>
-        </div>
-      </div>
-      <div id="view"></div>
+      <nav class="jump" id="jump" aria-label="Monat wählen"></nav>
+      <div id="view" class="wide"></div>
     </section>
 
-    <section id="abo" class="panel" hidden>
+    <section id="abo" class="panel wrap" hidden>
       <div class="card">
         <h2>Termine ins Handy übernehmen</h2>
         <p class="lead">Sie abonnieren genau die Gruppen, die oben ausgewählt sind: <strong id="abo-groups"></strong>.
@@ -95,6 +82,7 @@
             <li>Erscheint nichts: Einstellungen des Handys → <em>Konten</em> → Google → <strong>Jetzt synchronisieren</strong>.</li>
           </ol>
         </details>
+        <p><button class="action" id="abo-back">Zurück zum Kalender</button></p>
         <p class="hint">Andere Gruppen gewünscht? Oben die Auswahl ändern und neu abonnieren. Das alte Abo können Sie in der
           Kalender-App löschen.</p>
       </div>
@@ -112,9 +100,9 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <footer class="foot wrap"></footer>
 
-  <script src="config.js?v=20261222c"></script>
-  <script src="common.js?v=20261222c"></script>
-  <script src="pdf.js?v=20261222c"></script>
-  <script src="app.js?v=20261222c"></script>
+  <script src="config.js?v=20261222d"></script>
+  <script src="common.js?v=20261222d"></script>
+  <script src="pdf.js?v=20261222d"></script>
+  <script src="app.js?v=20261222d"></script>
 </body>
 </html>
