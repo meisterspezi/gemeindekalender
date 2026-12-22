@@ -89,8 +89,8 @@
   // Gruppen-Auswahlfelder füllen
   const grpOptions = list => list.map(g => `<option value="${g.slug}">${g.label}</option>`).join('');
   $('#f-grp').insertAdjacentHTML('beforeend', grpOptions(K.GROUPS));
-  // im Formular zusätzlich „Kinder und Jugend“: der Termin gehört dann zu beiden Gruppen
-  const forForm = K.GROUPS.flatMap(g => g.slug === 'jugend' ? [g, K.SHARED] : [g]);
+  // im Formular zusätzlich „Kinder und Jugend“ und „Männer und Frauen“: der Termin gehört dann zu beiden Gruppen
+  const forForm = K.GROUPS.flatMap(g => [g, ...K.SHARED.filter(s => s.of[1] === g.slug)]);
   $$('select[name=grp]').forEach(s => (s.innerHTML = grpOptions(forForm)));
   const WDs = [1, 2, 3, 4, 5, 6, 0];
   $('select[name=mweekday]').innerHTML = WDs.map(w => `<option value="${w}">${K.WDL[w]}</option>`).join('');
@@ -112,7 +112,7 @@
   // ---------------- Darstellung ----------------
   const active = () => st.events.filter(e => !e.deleted_at);
   function filtered() {
-    return active().filter(e => (!st.grp || e.grp === st.grp || (e.grp === K.SHARED.slug && ['kinder', 'jugend'].includes(st.grp))) && (!st.unchecked || e.unchecked) &&
+    return active().filter(e => (!st.grp || e.grp === st.grp || K.SHARED.some(s => s.slug === e.grp && s.of.includes(st.grp))) && (!st.unchecked || e.unchecked) &&
       (!st.q || (e.title + ' ' + (e.location || '') + ' ' + (e.note || '') + ' ' + (e.description || '')).toLowerCase().includes(st.q)))
       .sort(K.sortEvents);
   }
