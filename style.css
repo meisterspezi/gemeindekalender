@@ -77,7 +77,7 @@ button { cursor: pointer; }
 .chip small { font-weight: 500; }
 .chip.ferien { --c: #ffe08a; --t: #141416; }
 .chip.ferien b { color: #b3000c; }
-.chip[aria-pressed="false"], .chip.ferien[aria-pressed="false"] b { background: #fff; color: #4d4d55; text-decoration: line-through; }
+.chip[aria-pressed="false"] { background: #fff; color: #4d4d55; text-decoration: line-through; }
 .chip[aria-pressed="false"] { border-color: #c9c9d1; }
 
 /* Liste */
