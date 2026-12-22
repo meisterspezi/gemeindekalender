@@ -149,7 +149,7 @@ button { cursor: pointer; }
   position: absolute; pointer-events: auto; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: safe center;
   --tint: color-mix(in srgb, var(--c) 17%, #fff); --tint2: color-mix(in srgb, var(--c2) 19%, #fff);
   padding: 0 4px 0 6px; border-left: 9px solid var(--c); border-radius: 4px; background: var(--tint); color: #0c0c0e; font-size: 13px; font-weight: 700; line-height: 1.08;
-  hyphens: auto; overflow-wrap: break-word;
+  hyphens: manual;
 }
 .wblock.half { line-height: 1; } /* zwei Termine am selben Tag untereinander */
 /* Uhrzeit weiß im Farbfeld, Titel daneben; in schmalen Spuren (.fluss) läuft er darunter weiter */
@@ -160,7 +160,7 @@ button { cursor: pointer; }
 .wblock .tx { min-width: 0; }
 .wblock.eng { border-left-width: 6px; padding-left: 4px; }
 .wblock.eng.zeit:not(.fluss) { border-left: 0; padding-left: 0; }
-.wblock.eng.fluss { border-left: 6px solid var(--c); padding: 0 2px 0 4px; hyphens: manual; }
+.wblock.eng.fluss { border-left: 6px solid var(--c); padding: 0 2px 0 4px; }
 .wblock.fluss > div { display: block; height: auto; }
 .wblock.fluss .tm { display: inline-block; margin: 0 1px 1px -4px; padding: 0 3px 0 1px; border-radius: 0 3px 3px 0; }
 .wblock.long, .wblock.long.eng { justify-content: flex-start; padding: 0 0 4px; border-left-width: 6px; --tint: color-mix(in srgb, var(--c) 12%, #fff); --tint2: color-mix(in srgb, var(--c2) 13%, #fff); } /* große Blöcke: nur Pastell, Gruppenfarbe am Rand */

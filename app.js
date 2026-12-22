@@ -198,19 +198,16 @@
     return `<div class="wdays-list">${rows}<div class="wevs">${items.map(blockHtml).join('')}</div></div>`;
   }
 
-  const range = (e, short) => K.rangeText(e, short).replace(/–/g, '–\u2060'); // „5.–7.“ nicht am Strich umbrechen
-
-  /** Ein Termin im Wandkalender; ab 3 Tagen als Block mit Titel, Zeitraum und Ort */
+  /** Ein Termin im Wandkalender; ab 3 Tagen als Block mit Titel und Ort (das Datum zeigt der Kalender) */
   function blockHtml(x) {
     const e = x.e, n = x.b - x.a + 1, place = K.placeText(e);
     const pos = `left:calc(${x.left * 100}% + 1px);width:calc(${x.width * 100}% - 2px);top:calc(${x.a - 1 + (x.top || 0)} * var(--row) + ${x.top ? 1.5 : 2}px);height:calc(${x.height || n} * var(--row) - ${x.height ? 2.5 : 3}px)`;
     const tip = K.esc(`${K.dateText(e)}: ${e.start_time ? K.timeText(e) + ' ' : ''}${withPlace(e)}`);
     const open = cls => `<div class="${cls}${x.height ? ' half' : ''}${x.lanes > 1 ? ' eng' : ''}${n < 3 && e.start_time ? ' zeit' : ''}${(K.byslug[e.grp] || {}).color2 ? ' duo' : ''}" style="${colors(e.grp)};${pos}" title="${tip}">`;
     if (n > 2) {
-      return open('wblock long') + `<div class="h">${html(e.title)}</div><div class="x">${range(e, x.lanes > 2)}${place ? '<br>' + html(place) : ''}</div></div>`;
+      return open('wblock long') + `<div class="h">${html(e.title)}</div>${place ? `<div class="x">${html(place)}</div>` : ''}</div>`;
     }
-    return open('wblock') + `<div>${e.start_time ? `<span class="tm">${e.start_time}</span> ` : ''}<span class="tx">${html(e.title)}${place ? ` (${html(place)})` : ''}`
-      + `${e.end_date && x.lanes < 3 ? `<br>${range(e)}` : ''}</span></div></div>`;
+    return open('wblock') + `<div>${e.start_time ? `<span class="tm">${e.start_time}</span> ` : ''}<span class="tx">${html(e.title)}${place ? ` (${html(place)})` : ''}</span></div></div>`;
   }
 
   /** Schrift einzelner Termine verkleinern, bis der Text in den Block passt */
@@ -218,18 +215,19 @@
     const MIN = 8.5;
     const over = el => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
     document.querySelectorAll('.wblock').forEach(el => {
-      el.style.fontSize = el.style.whiteSpace = '';
+      el.style.fontSize = el.style.whiteSpace = el.style.overflowWrap = '';
       el.classList.remove('fluss');
       const full = parseFloat(getComputedStyle(el).fontSize);
       if (!over(el) && el.classList.contains('long')) return;
       let size = full;
-      if (!el.classList.contains('long') && !el.querySelector('br')) { // zuerst einzeilig versuchen, nur wenig kleiner: die Schrift soll überall gleich wirken
+      if (!el.classList.contains('long')) { // zuerst einzeilig versuchen, nur wenig kleiner: die Schrift soll überall gleich wirken
         el.style.whiteSpace = 'nowrap';
         for (; size >= full * .92; size -= .25) { el.style.fontSize = size + 'px'; if (!over(el)) return; }
         el.style.whiteSpace = ''; size = full; el.style.fontSize = size + 'px';
       }
       if (el.matches('.eng.zeit')) el.classList.add('fluss'); // schmale Spur: Titel läuft unter der Uhrzeit weiter
       while (size > MIN && over(el)) { size -= .25; el.style.fontSize = size + 'px'; }
+      if (over(el)) el.style.overflowWrap = 'break-word'; // sehr lange Wörter notfalls umbrechen
     });
   }
 
