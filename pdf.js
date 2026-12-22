@@ -103,18 +103,17 @@
     const x = x0 + item.left * width + 0.15, w = item.width * width - 0.3;
     const y = y0 + (item.a - 1 + (item.top || 0)) * rh + (item.top ? 0.15 : 0.25), h = (item.height || n) * rh - (item.height ? 0.35 : 0.4);
     const max = 9.4, min = 5, time = !long && e.start_time;
-    const bar = time ? 0 : long ? 0.9 : 1.9;
-    fill(doc, g, 0.18, x, y, w, h);
+    const bar = time ? 0 : long ? 1.4 : 1.9;
+    fill(doc, g, long ? 0.12 : 0.18, x, y, w, h);
     if (bar) bars(doc, g, bar, x, y, w, h);
     let iw = w - bar - 0.8 - (g.color2 && bar ? bar + 0.4 : 0.4);
     const tx = x + bar + 0.8;
     const place = K.placeText(e), title = K.softHyphen(e.title), ort = K.softHyphen(place);
     doc.setFont('helvetica', 'bold');
-    if (long) { // ab 3 Tagen: Titel im Farbfeld, Zeitraum, Ende
-      const head = layout(doc, [title], iw, h * 0.55, max, min), hh = head.lines.length * head.lh + 1.8;
-      fill(doc, g, 1, x, y, w, hh);
-      doc.setTextColor(...WHITE); drawLines(doc, head, tx, y + 0.9);
-      doc.setTextColor(...DARK); doc.setFont('helvetica', 'normal');
+    if (long) { // ab 3 Tagen: nur Pastell mit farbigem Rand; Titel, Zeitraum, Ende
+      const head = layout(doc, [title], iw, h * 0.55, max, min), hh = head.lines.length * head.lh + 1.2;
+      doc.setTextColor(...DARK); drawLines(doc, head, tx, y + 0.9);
+      doc.setFont('helvetica', 'normal');
       const foot = n > 4 ? layout(doc, [K.untilText(e)], iw, rh * 1.6, max - 0.8, min) : null;
       const fh = foot ? foot.lines.length * foot.lh + 0.9 : 0;
       drawLines(doc, layout(doc, [K.rangeText(e, item.lanes > 2)].concat(ort || []), iw, h - hh - fh - 0.8, max - 0.4, min), tx, y + hh + 0.4);
