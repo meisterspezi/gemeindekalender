@@ -26,7 +26,7 @@
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...(th.title || BRAND));
     doc.text(`${o.title} – ${sub}`, tx, 7.8);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED);
-    doc.text(`${o.subtitle} · Stand: ${K.fmtLong(K.today())}`, W - M, 7.6, { align: 'right' });
+    doc.text(`${o.subtitle} – Stand: ${K.fmtLong(K.today())}`, W - M, 7.6, { align: 'right' });
     legend(doc, o, tx, 13.6);
   }
 
@@ -72,18 +72,18 @@
 
   /** Legende im Kopf, zeigt zugleich den Filter: ausgeblendete Gruppen sind grau und durchgestrichen */
   function legend(doc, o, x, y) {
-    doc.setFont('helvetica', 'bold');
-    const names = K.GROUPS.map(g => g.label), BOX = 4.4, GAP = 4.6;
-    let size = 9.5;
-    const total = () => { doc.setFontSize(size); return names.reduce((n, t) => n + BOX + 1.2 + doc.getTextWidth(t) + GAP, -GAP); };
+    doc.setFont('helvetica', 'normal');
+    const names = K.GROUPS.map(g => g.label), BOX = 2.3, GAP = 4.2;
+    let size = 7.6;
+    const total = () => { doc.setFontSize(size); return names.reduce((n, t) => n + BOX + 0.9 + doc.getTextWidth(t) + GAP, -GAP); };
     while (size > 6 && total() > W - M - x) size -= 0.1;
     K.GROUPS.forEach(g => {
       const on = o.groups.includes(g), w = doc.getTextWidth(g.label);
-      if (on) { doc.setFillColor(...rgb(g.color)); doc.roundedRect(x, y - 3.1, BOX, 3.7, 0.6, 0.6, 'F'); }
-      else { doc.setDrawColor(...OFF); doc.setLineWidth(0.3); doc.roundedRect(x + 0.15, y - 2.95, BOX - 0.3, 3.4, 0.6, 0.6, 'S'); }
-      doc.setTextColor(...(on ? INK : OFF)); doc.text(g.label, x + BOX + 1.2, y);
-      if (!on) { doc.setLineWidth(0.4); doc.line(x + BOX + 0.6, y - 1.15, x + BOX + 1.8 + w, y - 1.15); }
-      x += BOX + 1.2 + w + GAP;
+      if (on) { doc.setFillColor(...rgb(g.color)); doc.rect(x, y - 2.1, BOX, BOX, 'F'); }
+      else { doc.setDrawColor(...OFF); doc.setLineWidth(0.2); doc.rect(x + 0.1, y - 2, BOX - 0.2, BOX - 0.2, 'S'); }
+      doc.setTextColor(...(on ? INK : OFF)); doc.text(g.label, x + BOX + 0.9, y);
+      if (!on) { doc.setLineWidth(0.22); doc.line(x + BOX + 0.4, y - 0.95, x + BOX + 1.4 + w, y - 0.95); }
+      x += BOX + 0.9 + w + GAP;
     });
   }
 
