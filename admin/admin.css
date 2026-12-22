@@ -12,7 +12,7 @@ html { font-size: 16px; }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
 .btn.danger { color: #a3261a; border-color: #e7c3bd; }
 .btn.danger:hover { border-color: #a3261a; }
-.btn.light { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.btn.light { background: transparent; color: var(--head-ink); border-color: currentColor; }
 .btn.small { min-height: 34px; padding: 4px 10px; font-size: .88rem; }
 .big-btn { width: 100%; min-height: 52px; font-size: 1.05rem; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }

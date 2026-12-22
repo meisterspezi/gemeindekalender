@@ -46,6 +46,7 @@
   $('#subtitle').textContent = C.SUBTITLE;
   if (!state.key) { $('#nokey').hidden = false; return; }
   $('#app').hidden = false;
+  $('#actions').hidden = false;
   const now = K.today();
 
   buildFilter();
@@ -57,17 +58,17 @@
     $('#view').innerHTML = '<p class="empty">Termine werden geladen …</p>';
     try {
       const r = await fetch(`${C.API}/api/public/events?k=${encodeURIComponent(state.key)}`, { cache: 'no-store' });
-      if (r.status === 403) { $('#app').hidden = true; $('#nokey').hidden = false; return; }
+      if (r.status === 403) { $('#app').hidden = true; $('#actions').hidden = true; $('#nokey').hidden = false; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
       state.events = d.events;
       try { localStorage.setItem(STORE + ':cache', JSON.stringify({ t: Date.now(), events: d.events })); } catch { }
-      $('#stand').textContent = 'Stand: ' + new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr';
+      $('#stand').textContent = '· Stand: ' + new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr';
     } catch (err) {
       const c = JSON.parse(localStorage.getItem(STORE + ':cache') || 'null');
       if (c) {
         state.events = c.events;
-        $('#stand').textContent = 'Keine Verbindung – gespeicherter Stand vom ' + new Date(c.t).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+        $('#stand').textContent = '· Keine Verbindung – gespeicherter Stand vom ' + new Date(c.t).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
       } else {
         $('#view').innerHTML = '<p class="empty">Die Termine konnten nicht geladen werden. Bitte später erneut versuchen.</p>';
         return;
@@ -76,23 +77,30 @@
     render();
   }
 
-  // ---------------- Filter ----------------
+  // ---------------- Filter (zugleich Legende) ----------------
+  function colors(g) {
+    const x = K.byslug[g] || {};
+    return `--c:${x.color || '#666666'};--t:${x.ink || '#ffffff'}`;
+  }
   function buildFilter() {
-    const chips = document.querySelector('.chips');
-    chips.innerHTML = K.GROUPS.filter(g => !g.derived).map(g => g.always
-      ? `<span class="chip locked" aria-pressed="true"><span class="dot" style="background:${g.color}">✓</span>${g.label} <span class="lock">(immer)</span></span>`
-      : `<button class="chip" data-g="${g.slug}" aria-pressed="false"><span class="dot" style="background:${g.color}">✓</span>${g.label}</button>`).join('');
+    $('#chips').innerHTML = K.GROUPS.map(g => g.always || g.derived
+      ? `<span class="chip" ${g.derived ? `data-derived="${g.slug}"` : ''} style="${colors(g.slug)}">${K.esc(g.label)}${g.always ? ' <small>(immer)</small>' : ''}</span>`
+      : `<button class="chip" data-g="${g.slug}" aria-pressed="false" style="${colors(g.slug)}">${K.esc(g.label)}</button>`).join('')
+      + '<button class="chip ferien" id="ferien" aria-pressed="false">Schulferien &amp; <b>Feiertage</b></button>';
     syncFilter();
   }
   function syncFilter() {
-    document.querySelectorAll('.chip[data-g]').forEach(b => {
-      const on = state.sel.includes(b.dataset.g);
-      b.setAttribute('aria-pressed', String(on));
-      b.querySelector('.dot').textContent = on ? '✓' : '';
-    });
-    const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-    $('#ferien').checked = state.ferien;
+    const vis = K.visible(state.sel);
+    document.querySelectorAll('.chip[data-g]').forEach(b => b.setAttribute('aria-pressed', String(state.sel.includes(b.dataset.g))));
+    document.querySelectorAll('.chip[data-derived]').forEach(b => { b.hidden = !vis.has(b.dataset.derived); });
+    $('#ferien').setAttribute('aria-pressed', String(state.ferien));
+    syncToggle();
     updateAbo();
+  }
+  function syncToggle() {
+    const open = $('#filter').classList.contains('open');
+    $('#filter-toggle').setAttribute('aria-expanded', String(open));
+    $('#filter-toggle').textContent = open ? 'Gruppen schließen' : `Gruppen auswählen (${state.sel.length + 1} von ${K.SELECTABLE.length + 1} sichtbar)`;
   }
 
   function bindUi() {
@@ -103,15 +111,22 @@
         state.sel = state.sel.includes(g) ? state.sel.filter(x => x !== g) : [...state.sel, g];
         changed();
       }
-      const go = e.target.closest('[data-go]');
-      if (go) showPanel(go.dataset.go);
+      const block = e.target.closest('.wblock');
+      if (block) toast(block.title, 6000); // voller Text, falls der Block wenig Platz hat
+      const jump = e.target.closest('[data-month]');
+      if (jump) document.getElementById('monat-' + jump.dataset.month).scrollIntoView({ block: 'start' });
     });
-    $('#ferien').addEventListener('change', e => { state.ferien = e.target.checked; changed(); });
+    $('#ferien').addEventListener('click', () => { state.ferien = !state.ferien; changed(); });
+    $('#filter-toggle').addEventListener('click', () => { $('#filter').classList.toggle('open'); syncToggle(); });
     $('#btn-pdf').addEventListener('click', makePdf);
+    $('#btn-abo').addEventListener('click', () => showPanel(state.panel === 'abo' ? 'ansicht' : 'abo'));
+    $('#abo-back').addEventListener('click', () => showPanel('ansicht'));
     $('#abo-copy').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(feedUrl()); toast('Abo-Link kopiert ✓'); }
       catch { prompt('Abo-Link zum Kopieren:', feedUrl()); }
     });
+    let width = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fitTexts(); } });
   }
   function changed() { syncFilter(); persist(); render(); }
 
@@ -119,8 +134,10 @@
     state.panel = id;
     $('#ansicht').hidden = id !== 'ansicht';
     $('#abo').hidden = id !== 'abo';
-    document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === id)));
-    if (id === 'abo') $('#abo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#btn-abo').setAttribute('aria-expanded', String(id === 'abo'));
+    $('#btn-abo').textContent = id === 'abo' ? 'Zurück zum Kalender' : 'Aufs Handy holen';
+    if (id === 'ansicht') fitTexts();
+    scrollTo(0, 0);
   }
 
   // ---------------- Abo ----------------
@@ -142,46 +159,68 @@
     const vis = K.visible(state.sel);
     return state.events.filter(e => vis.has(e.grp)).sort(K.sortEvents);
   }
-  const color = g => (K.byslug[g] || {}).color || '#888';
-
   const withPlace = e => e.title + (e.location ? ` (${e.location})` : '');
+  const html = t => K.esc(K.softHyphen(t)).replace(/\//g, '/<wbr>');
 
   function render() {
-    $('#legend').innerHTML = state.ferien ? '<span class="li"><i class="sw fer"></i> Schulferien Bayern</span><span class="li"><i class="sw fei"></i> Feiertag</span>' : '';
-    renderYear();
+    const cur = now.slice(0, 4) === String(YEAR) ? Number(now.slice(5, 7)) - 1 : -1;
+    $('#jump').innerHTML = K.MONTHS.map((n, m) => `<button data-month="${m}" ${m === cur ? 'aria-current="date"' : ''} aria-label="${n}">${n.slice(0, 3)}</button>`).join('');
+    const hol = state.ferien ? K.holidayInfo(YEAR) : {};
+    const events = filtered();
+    $('#view').innerHTML = '<div class="wall">' + K.MONTHS.map((n, m) =>
+      `<section class="wm" id="monat-${m}"><h2>${n}</h2>${monthHtml(events, hol, m)}</section>`).join('') + '</div>';
+    fitTexts();
   }
 
-  function renderYear() {
-    const hol = state.ferien ? K.holidayInfo(YEAR) : {};
-    const byDay = {};
-    filtered().forEach(e => K.eventDays(e).forEach(d => (byDay[d] = byDay[d] || []).push(e)));
-    let html = '';
-    for (let half = 0; half < 2; half++) {
-      let cols = '';
-      for (let c = 0; c < 6; c++) {
-        const m = half * 6 + c;
-        const days = new Date(YEAR, m + 1, 0).getDate();
-        let rows = '';
-        const labeled = new Set();
-        for (let d = 1; d <= 31; d++) {
-          if (d > days) { rows += '<div class="yd none"></div>'; continue; }
-          const ds = `${YEAR}-${K.pad(m + 1)}-${K.pad(d)}`;
-          const w = K.wd(ds);
-          const h = hol[ds] || {};
-          const evs = byDay[ds] || [];
-          const cls = ['yd', w === 0 ? 'so' : w === 6 ? 'sa' : '', h.ferien ? 'ferien' : '', h.feiertag ? 'feiertag' : '', ds === now ? 'today' : ''].join(' ');
-          let inner = evs.slice(0, 2).map(e => `<span class="ye" style="--c:${color(e.grp)}" title="${K.esc(withPlace(e))}"><span class="yt">${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${K.esc(e.title)}</span>${K.placeText(e) ? `<span class="yo">(${K.esc(K.placeText(e))})</span>` : ''}</span>`).join('');
-          if (evs.length > 2) inner += `<span class="ymore">+${evs.length - 2}</span>`;
-          if (!evs.length && h.feiertag) inner = `<span class="yh">${K.esc(h.feiertag)}</span>`;
-          else if (!evs.length && h.ferien && !labeled.has(h.ferien)) { labeled.add(h.ferien); inner = `<span class="yh">${K.esc(h.ferien)}</span>`; }
-          const tip = evs.map(e => `${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${withPlace(e)}`).concat(h.feiertag || [], h.ferien || []).join(' · ');
-          rows += `<div class="${cls}" title="${K.esc(tip)}"><b>${d}</b><i>${K.WD[w]}</i><span class="yev">${inner}</span></div>`;
-        }
-        cols += `<div class="ycol"><div class="ym">${K.MONTHS[m]}</div>${rows}</div>`;
+  function monthHtml(events, hol, m) {
+    const days = new Date(YEAR, m + 1, 0).getDate();
+    const items = K.wallMonth(events, YEAR, m);
+    const labeled = new Set();
+    let rows = '';
+    for (let d = 1; d <= 31; d++) {
+      if (d > days) { rows += '<div class="wrow none"></div>'; continue; }
+      const ds = `${YEAR}-${K.pad(m + 1)}-${K.pad(d)}`, w = K.wd(ds), h = hol[ds] || {};
+      let label = '';
+      if (!items.some(x => x.a <= d && x.b >= d)) {
+        if (h.feiertag) label = h.feiertag;
+        else if (h.ferien && !labeled.has(h.ferien)) { labeled.add(h.ferien); label = h.ferien; }
       }
-      html += `<h3 class="month-h ystatic">${half + 1}. Halbjahr ${YEAR}</h3><p class="yhint">↔ Zum Blättern seitlich wischen</p><div class="yscroll"><div class="year">${cols}</div></div>`;
+      const cls = ['wrow', w === 0 ? 'so' : w === 6 ? 'sa' : '', h.ferien ? 'ferien' : '', h.feiertag ? 'feiertag' : '', ds === now ? 'today' : ''].filter(Boolean).join(' ');
+      rows += `<div class="${cls}" title="${K.esc([h.feiertag, h.ferien].filter(Boolean).join(' · '))}"><b>${d}</b><i>${K.WD[w]}</i><span>${K.esc(label)}</span></div>`;
     }
-    $('#view').innerHTML = `<div class="ywide">${html}</div>`;
+    return `<div class="wdays-list">${rows}<div class="wevs">${items.map(blockHtml).join('')}</div></div>`;
+  }
+
+  /** Ein Termin im Wandkalender; ab 3 Tagen als Block mit Kopf, Zeitraum und Ende */
+  function blockHtml(x) {
+    const e = x.e, n = x.b - x.a + 1, place = K.placeText(e);
+    const pos = `left:calc(${x.left * 100}% + 1px);width:calc(${x.width * 100}% - 2px);top:calc(${x.a - 1} * var(--row) + 2px);height:calc(${n} * var(--row) - 3px)`;
+    const tip = K.esc(`${K.dateText(e)}: ${e.start_time ? K.timeText(e) + ' ' : ''}${withPlace(e)}`);
+    const open = cls => `<div class="${cls}" style="${colors(e.grp)};${pos}" title="${tip}">`;
+    if (n > 2) {
+      return open('wblock long') + `<div class="h">${html(e.title)}</div><div class="x">${K.rangeText(e, x.lanes > 2)}${place ? '<br>' + html(place) : ''}</div>`
+        + (n > 4 ? `<div class="z">${K.untilText(e)}</div>` : '') + '</div>';
+    }
+    return open('wblock') + `<div>${e.start_time ? e.start_time + ' ' : ''}${html(e.title)}${place ? ` (${html(place)})` : ''}`
+      + `${e.end_date && x.lanes < 3 ? `<br>${K.rangeText(e)}` : ''}</div></div>`;
+  }
+
+  /** Schrift einzelner Termine verkleinern, bis der Text in den Block passt */
+  function fitTexts() {
+    const MIN = 9.5;
+    const over = el => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
+    document.querySelectorAll('.wblock').forEach(el => {
+      el.style.fontSize = el.style.whiteSpace = '';
+      const full = parseFloat(getComputedStyle(el).fontSize);
+      if (!over(el) && el.classList.contains('long')) return;
+      let size = full;
+      if (!el.classList.contains('long') && !el.querySelector('br')) { // zuerst einzeilig versuchen
+        el.style.whiteSpace = 'nowrap';
+        for (; size >= full * .78; size -= .25) { el.style.fontSize = size + 'px'; if (!over(el)) return; }
+        el.style.whiteSpace = ''; size = full; el.style.fontSize = size + 'px';
+      }
+      while (size > MIN && over(el)) { size -= .25; el.style.fontSize = size + 'px'; }
+    });
   }
 
   // Logo für das PDF (einmal laden)

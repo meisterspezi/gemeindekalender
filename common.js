@@ -1,17 +1,17 @@
 // Gemeinsame Daten und Hilfsfunktionen für öffentliche Seite, PDF und Admin
 (function () {
-  // Gruppenfarben: Apple-Systemfarben, „Für alle“ in Logo-Schwarz
+  // Gruppenfarben: kräftig genug für weiße Schrift (Kontrast mind. 5:1); nur Gelb trägt dunkle Schrift (ink)
   const GROUPS = [
-    { slug: 'fuer-alle',        label: 'Für alle',              color: '#1D1D1F', always: true },
-    { slug: 'pastor',           label: 'Konferenzen',           color: '#8E8E93' },
-    { slug: 'kinder',           label: 'Kinder',                color: '#34C759' },
-    { slug: 'jugend',           label: 'Jugend',                color: '#FF9500' },
-    { slug: 'kinder-jugend',    label: 'Kinder + Jugend',       color: '#FFCC00', derived: true },
-    { slug: 'junge-erwachsene', label: 'Junge Erwachsene',      color: '#32ADE6' },
-    { slug: 'maenner',          label: 'Männer',                color: '#0040DD' },
-    { slug: 'frauen',           label: 'Frauen',                color: '#FF2D55' },
-    { slug: 'ehepaare',         label: 'Ehepaare',              color: '#AF52DE' },
-    { slug: 'mission',          label: 'Mission & Einsätze',    color: '#A2845E' },
+    { slug: 'fuer-alle',        label: 'Freie-Baptisten-Termine', color: '#141416', always: true },
+    { slug: 'pastor',           label: 'Konferenzen',           color: '#5B6068' },
+    { slug: 'kinder',           label: 'Kinder',                color: '#16763A' },
+    { slug: 'jugend',           label: 'Jugend',                color: '#C24400' },
+    { slug: 'kinder-jugend',    label: 'Kinder + Jugend',       color: '#FFD21F', ink: '#141416', derived: true },
+    { slug: 'junge-erwachsene', label: 'Junge Erwachsene',      color: '#00729B' },
+    { slug: 'maenner',          label: 'Männer',                color: '#1B3CC4' },
+    { slug: 'frauen',           label: 'Frauen',                color: '#C4124F' },
+    { slug: 'ehepaare',         label: 'Ehepaare',              color: '#7A2AA8' },
+    { slug: 'mission',          label: 'Mission & Einsätze',    color: '#74492A' },
   ];
   const SELECTABLE = GROUPS.filter(g => !g.always && !g.derived).map(g => g.slug);
   const PRESETS = {
@@ -19,15 +19,15 @@
     familie: { label: 'Familie', groups: ['pastor', 'kinder', 'jugend', 'ehepaare'] },
     alles: { label: 'Alles', groups: SELECTABLE.slice() },
   };
-  /** Gruppenname oder Kürzel -> Kürzel; der frühere Name von „Konferenzen“ gilt weiter (alte Excel-Dateien) */
+  /** Gruppenname oder Kürzel -> Kürzel; frühere Namen gelten weiter (alte Excel-Dateien) */
+  const OLD_LABELS = { 'pastor & überregional': 'pastor', 'für alle': 'fuer-alle' };
   function groupSlug(text) {
     const n = String(text || '').trim().toLowerCase();
-    if (n === 'pastor & überregional') return 'pastor';
-    return (GROUPS.find(g => g.slug === n || g.label.toLowerCase() === n) || {}).slug || null;
+    return OLD_LABELS[n] || (GROUPS.find(g => g.slug === n || g.label.toLowerCase() === n) || {}).slug || null;
   }
   const byslug = Object.fromEntries(GROUPS.map(g => [g.slug, g]));
 
-  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Für alle und Kinder + Jugend) */
+  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Freie-Baptisten-Termine und Kinder + Jugend) */
   function visible(selected) {
     const v = new Set(selected.filter(s => SELECTABLE.includes(s)));
     v.add('fuer-alle');
@@ -99,6 +99,54 @@
     if (e.end_date) for (let d = addDays(e.start_date, 1); d <= e.end_date; d = addDays(d, 1)) out.push(d);
     return out;
   }
+  /** Anordnung eines Monats im Wandkalender (Webseite und PDF): jeder Termin ist ein Block von Tag a bis Tag b.
+   *  Überschneiden sich Termine, teilen sie sich die Spaltenbreite (left/width als Anteil 0–1, lanes = Spuren) */
+  function wallMonth(events, year, m) {
+    const first = `${year}-${pad(m + 1)}-01`;
+    const days = new Date(year, m + 1, 0).getDate();
+    const last = `${year}-${pad(m + 1)}-${pad(days)}`;
+    const items = events
+      .filter(e => e.start_date <= last && (e.end_date || e.start_date) >= first)
+      .map(e => {
+        const end = e.end_date || e.start_date;
+        return { e, a: e.start_date < first ? 1 : Number(e.start_date.slice(8)), b: end > last ? days : Number(end.slice(8)) };
+      })
+      .sort((x, y) => x.a - y.a || (y.b - y.a) - (x.b - x.a) || sortEvents(x.e, y.e));
+    for (let i = 0; i < items.length;) {
+      let j = i + 1, max = items[i].b;
+      while (j < items.length && items[j].a <= max) { max = Math.max(max, items[j].b); j++; }
+      const group = items.slice(i, j), ends = [];
+      group.forEach(x => {
+        let l = ends.findIndex(b => b < x.a);
+        if (l < 0) l = ends.length;
+        ends[l] = x.b; x.lane = l;
+      });
+      const lanes = ends.length;
+      group.forEach(x => {
+        let span = 1; // freie Spuren rechts daneben mitbenutzen
+        while (x.lane + span < lanes && !group.some(z => z.lane === x.lane + span && z.a <= x.b && z.b >= x.a)) span++;
+        x.lanes = lanes; x.left = x.lane / lanes; x.width = span / lanes;
+      });
+      // Zwei eintägige Termine am selben Tag: Breite nach Textlänge aufteilen
+      if (lanes === 2 && group.length === 2 && group.every(x => x.a === x.b)) {
+        const len = x => x.e.title.length + placeText(x.e).length + (x.e.start_time ? 6 : 0);
+        const p = Math.min(.6, Math.max(.4, len(group[0]) / (len(group[0]) + len(group[1]))));
+        group[0].left = 0; group[0].width = p; group[1].left = p; group[1].width = 1 - p;
+      }
+      i = j;
+    }
+    return items;
+  }
+  /** Zeitraum eines mehrtägigen Termins: „Mo–Fr 17.–21.“, über den Monat hinaus „30.07.–02.08.“ */
+  function rangeText(e, short) {
+    const days = e.start_date.slice(0, 7) === e.end_date.slice(0, 7)
+      ? `${Number(e.start_date.slice(8))}.–${Number(e.end_date.slice(8))}.` : `${fmtShort(e.start_date)}–${fmtShort(e.end_date)}`;
+    return short ? days : `${WD[wd(e.start_date)]}–${WD[wd(e.end_date)]} ${days}`;
+  }
+  const untilText = e => `bis ${WD[wd(e.end_date)]} ${Number(e.end_date.slice(8))}. ${MONTHS[Number(e.end_date.slice(5, 7)) - 1]}`;
+  /** Weiche Trennstellen in den üblichen zusammengesetzten Wörtern */
+  const softHyphen = t => String(t).replace(/(Gemeinde|Erziehungs|Fußball|Freizeit|Frauen|Männer|Pastoren|Prediger|Jugend|Kinder|Wochen|Missions|Transnis|Konfe|Entde|Ober|Öster|Gaimers|Röt|Nürn|Ham|Land)(?=[a-zäöüß]{3,})/g, '$1\u00ad');
+
   const sortEvents = (a, b) => (a.start_date + (a.start_time || '00:00') + a.title).localeCompare(b.start_date + (b.start_time || '00:00') + b.title);
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -114,7 +162,7 @@
 
   // Designs (Web + PDF)
   const DESIGNS = {
-    1: { name: 'Weiß & Klar',     pdf: { mFill: [255, 255, 255], mInk: [29, 29, 31], mLine: [227, 6, 19], title: [29, 29, 31] } },
+    1: { name: 'Weiß & Klar',     pdf: { mFill: [20, 20, 22], mInk: [255, 255, 255], mLine: null, title: [20, 20, 22] } },
     2: { name: 'Schwarz & Edel',  pdf: { mFill: [29, 29, 31],   mInk: [255, 255, 255], mLine: null, title: [29, 29, 31], rule: [227, 6, 19] } },
     3: { name: 'Rot & Lebendig',  pdf: { mFill: [215, 0, 21],   mInk: [255, 255, 255], mLine: null, title: [215, 0, 21] } },
   };
@@ -122,6 +170,6 @@
   window.KAL = { DESIGNS,
     GROUPS, SELECTABLE, PRESETS, byslug, groupSlug, visible, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
-    eventDays, sortEvents, esc, loadScript,
+    eventDays, sortEvents, wallMonth, rangeText, untilText, softHyphen, esc, loadScript,
   };
 })();
