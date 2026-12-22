@@ -75,8 +75,6 @@ button { cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 42px; padding: 4px 13px; border-radius: 8px; border: 2px solid var(--c); background: var(--c); color: var(--t); font-weight: 700; font-size: .88rem; }
 .chip small { font-weight: 500; }
-.chip.ferien { --c: #ffe08a; --t: #141416; }
-.chip.ferien b { color: #b3000c; }
 .chip[aria-pressed="false"] { background: #fff; color: #4d4d55; text-decoration: line-through; }
 .chip[aria-pressed="false"] { border-color: #c9c9d1; }
 
