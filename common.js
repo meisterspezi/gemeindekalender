@@ -1,41 +1,42 @@
 // Gemeinsame Daten und Hilfsfunktionen für öffentliche Seite, PDF und Admin
 (function () {
-  // Gruppenfarben: kräftig genug für weiße Schrift (Kontrast mind. 5:1); nur Gelb trägt dunkle Schrift (ink)
+  // Gruppenfarben: kräftig genug für weiße Schrift (Kontrast mind. 5:1); im Kalender als heller Ton mit kräftigem Rand
   // includes: frühere Gruppen, die in dieser aufgegangen sind (Kürzel bleiben in Datenbank und Abo-Links gültig)
   const GROUPS = [
     { slug: 'fuer-alle',        label: 'Freie-Baptisten-Termine', color: '#141416', always: true },
     { slug: 'kinder',           label: 'Kinder',                color: '#16763A' },
     { slug: 'jugend',           label: 'Jugend',                color: '#C24400' },
-    { slug: 'kinder-jugend',    label: 'Kinder + Jugend',       color: '#FFD21F', ink: '#141416', derived: true },
     { slug: 'junge-erwachsene', label: 'Junge Erwachsene',      color: '#00729B' },
     { slug: 'maenner',          label: 'Männer',                color: '#1B3CC4' },
     { slug: 'frauen',           label: 'Frauen',                color: '#C4124F' },
     { slug: 'ehepaare',         label: 'Ehepaare',              color: '#7A2AA8' },
     { slug: 'mission',          label: 'Mission und Konferenzen', color: '#74492A', includes: ['pastor'] },
   ];
-  const SELECTABLE = GROUPS.filter(g => !g.always && !g.derived).map(g => g.slug);
+  /** Termine für Kinder und Jugend zugleich (Datenbank-Kürzel kinder-jugend): keine eigene Gruppe, gehören zu beiden und zeigen beide Farben */
+  const SHARED = { slug: 'kinder-jugend', label: 'Kinder und Jugend', color: '#16763A', color2: '#C24400' };
+  const SELECTABLE = GROUPS.filter(g => !g.always).map(g => g.slug);
   const PRESETS = {
     gemeinde: { label: 'Nur Gemeinde', groups: ['mission'] },
     familie: { label: 'Familie', groups: ['mission', 'kinder', 'jugend', 'ehepaare'] },
     alles: { label: 'Alles', groups: SELECTABLE.slice() },
   };
   /** Gruppenname oder Kürzel -> Kürzel; frühere Namen gelten weiter (alte Excel-Dateien) */
-  const OLD_LABELS = { 'pastor & überregional': 'mission', konferenzen: 'mission', 'mission & einsätze': 'mission', 'für alle': 'fuer-alle' };
+  const OLD_LABELS = { 'pastor & überregional': 'mission', konferenzen: 'mission', 'mission & einsätze': 'mission', 'für alle': 'fuer-alle', 'kinder + jugend': 'kinder-jugend' };
   function groupSlug(text) {
     const n = String(text || '').trim().toLowerCase();
-    return OLD_LABELS[n] || (GROUPS.find(g => g.slug === n || (g.includes || []).includes(n) || g.label.toLowerCase() === n) || {}).slug || null;
+    return OLD_LABELS[n] || (GROUPS.concat(SHARED).find(g => g.slug === n || (g.includes || []).includes(n) || g.label.toLowerCase() === n) || {}).slug || null;
   }
   /** Termine mit früherem Gruppenkürzel der heutigen Gruppe zuordnen; dbGrp behält den Wert aus der Datenbank */
   const mapGroups = events => events.map(e => ({ ...e, dbGrp: e.grp, grp: groupSlug(e.grp) || e.grp }));
   /** Gruppenkürzel für den Abo-Link, inklusive der darin aufgegangenen Gruppen */
   const feedGroups = selected => GROUPS.filter(g => selected.includes(g.slug)).flatMap(g => [g.slug, ...(g.includes || [])]);
-  const byslug = Object.fromEntries(GROUPS.map(g => [g.slug, g]));
+  const byslug = Object.fromEntries(GROUPS.concat(SHARED).map(g => [g.slug, g]));
 
-  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Freie-Baptisten-Termine und Kinder + Jugend) */
+  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Freie-Baptisten-Termine und gemeinsamer Termine für Kinder und Jugend) */
   function visible(selected) {
     const v = new Set(selected.filter(s => SELECTABLE.includes(s)));
     v.add('fuer-alle');
-    if (v.has('kinder') || v.has('jugend')) v.add('kinder-jugend');
+    if (v.has('kinder') || v.has('jugend')) v.add(SHARED.slug);
     return v;
   }
 
@@ -166,13 +167,13 @@
 
   // Designs (Web + PDF)
   const DESIGNS = {
-    1: { name: 'Weiß & Klar',     pdf: { mFill: [20, 20, 22], mInk: [255, 255, 255], mLine: null, title: [20, 20, 22] } },
+    1: { name: 'Weiß & Klar',     pdf: { mFill: [255, 255, 255], mInk: [20, 20, 22], title: [20, 20, 22] } },
     2: { name: 'Schwarz & Edel',  pdf: { mFill: [29, 29, 31],   mInk: [255, 255, 255], mLine: null, title: [29, 29, 31], rule: [227, 6, 19] } },
     3: { name: 'Rot & Lebendig',  pdf: { mFill: [215, 0, 21],   mInk: [255, 255, 255], mLine: null, title: [215, 0, 21] } },
   };
 
   window.KAL = { DESIGNS,
-    GROUPS, SELECTABLE, PRESETS, byslug, groupSlug, mapGroups, feedGroups, visible, holidayInfo, FEIERTAGE, FERIEN,
+    GROUPS, SHARED, SELECTABLE, PRESETS, byslug, groupSlug, mapGroups, feedGroups, visible, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
     eventDays, sortEvents, wallMonth, rangeText, untilText, softHyphen, esc, loadScript,
   };

@@ -78,18 +78,16 @@
   // ---------------- Filter (zugleich Legende) ----------------
   function colors(g) {
     const x = K.byslug[g] || {};
-    return `--c:${x.color || '#666666'};--t:${x.ink || '#ffffff'}`;
+    return `--c:${x.color || '#666666'}` + (x.color2 ? `;--c2:${x.color2}` : '');
   }
   function buildFilter() {
-    $('#chips').innerHTML = K.GROUPS.map(g => g.always || g.derived
-      ? `<span class="chip" ${g.derived ? `data-derived="${g.slug}"` : ''} style="${colors(g.slug)}">${K.esc(g.label)}${g.always ? ' <small>(immer)</small>' : ''}</span>`
+    $('#chips').innerHTML = K.GROUPS.map(g => g.always
+      ? `<span class="chip" style="${colors(g.slug)}">${K.esc(g.label)} <small>(immer)</small></span>`
       : `<button class="chip" data-g="${g.slug}" aria-pressed="false" style="${colors(g.slug)}">${K.esc(g.label)}</button>`).join('');
     syncFilter();
   }
   function syncFilter() {
-    const vis = K.visible(state.sel);
     document.querySelectorAll('.chip[data-g]').forEach(b => b.setAttribute('aria-pressed', String(state.sel.includes(b.dataset.g))));
-    document.querySelectorAll('.chip[data-derived]').forEach(b => { b.hidden = !vis.has(b.dataset.derived); });
     syncToggle();
     updateAbo();
   }
@@ -202,12 +200,12 @@
     const e = x.e, n = x.b - x.a + 1, place = K.placeText(e);
     const pos = `left:calc(${x.left * 100}% + 1px);width:calc(${x.width * 100}% - 2px);top:calc(${x.a - 1} * var(--row) + 2px);height:calc(${n} * var(--row) - 3px)`;
     const tip = K.esc(`${K.dateText(e)}: ${e.start_time ? K.timeText(e) + ' ' : ''}${withPlace(e)}`);
-    const open = cls => `<div class="${cls}" style="${colors(e.grp)};${pos}" title="${tip}">`;
+    const open = cls => `<div class="${cls}${(K.byslug[e.grp] || {}).color2 ? ' duo' : ''}" style="${colors(e.grp)};${pos}" title="${tip}">`;
     if (n > 2) {
       return open('wblock long') + `<div class="h">${html(e.title)}</div><div class="x">${K.rangeText(e, x.lanes > 2)}${place ? '<br>' + html(place) : ''}</div>`
         + (n > 4 ? `<div class="z">${K.untilText(e)}</div>` : '') + '</div>';
     }
-    return open('wblock') + `<div>${e.start_time ? e.start_time + ' ' : ''}${html(e.title)}${place ? ` (${html(place)})` : ''}`
+    return open('wblock') + `<div>${e.start_time ? `<span class="tm">${e.start_time}</span> ` : ''}${html(e.title)}${place ? ` (${html(place)})` : ''}`
       + `${e.end_date && x.lanes < 3 ? `<br>${K.rangeText(e)}` : ''}</div></div>`;
   }
 

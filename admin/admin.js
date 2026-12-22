@@ -19,6 +19,8 @@
   let toastT;
   function toast(msg, ms = 3500) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
   const color = g => (K.byslug[g] || {}).color || '#888';
+  const color2 = g => (K.byslug[g] || {}).color2 || color(g);
+  const dot = g => `<span class="gdot" style="background:linear-gradient(90deg, ${color(g)} 50%, ${color2(g)} 50%)"></span>`;
   const glabel = g => (K.byslug[g] || {}).label || g;
 
   async function api(method, path, body) {
@@ -85,9 +87,11 @@
   }
 
   // Gruppen-Auswahlfelder füllen
-  const grpOptions = K.GROUPS.map(g => `<option value="${g.slug}">${g.label}</option>`).join('');
-  $('#f-grp').insertAdjacentHTML('beforeend', grpOptions);
-  $$('select[name=grp]').forEach(s => (s.innerHTML = grpOptions));
+  const grpOptions = list => list.map(g => `<option value="${g.slug}">${g.label}</option>`).join('');
+  $('#f-grp').insertAdjacentHTML('beforeend', grpOptions(K.GROUPS));
+  // im Formular zusätzlich „Kinder und Jugend“: der Termin gehört dann zu beiden Gruppen
+  const forForm = K.GROUPS.flatMap(g => g.slug === 'jugend' ? [g, K.SHARED] : [g]);
+  $$('select[name=grp]').forEach(s => (s.innerHTML = grpOptions(forForm)));
   const WDs = [1, 2, 3, 4, 5, 6, 0];
   $('select[name=mweekday]').innerHTML = WDs.map(w => `<option value="${w}">${K.WDL[w]}</option>`).join('');
   $('.wdays').innerHTML = WDs.map(w => `<label class="check"><input type="checkbox" name="wd" value="${w}"> ${K.WD[w]}</label>`).join('');
@@ -108,7 +112,7 @@
   // ---------------- Darstellung ----------------
   const active = () => st.events.filter(e => !e.deleted_at);
   function filtered() {
-    return active().filter(e => (!st.grp || e.grp === st.grp) && (!st.unchecked || e.unchecked) &&
+    return active().filter(e => (!st.grp || e.grp === st.grp || (e.grp === K.SHARED.slug && ['kinder', 'jugend'].includes(st.grp))) && (!st.unchecked || e.unchecked) &&
       (!st.q || (e.title + ' ' + (e.location || '') + ' ' + (e.note || '') + ' ' + (e.description || '')).toLowerCase().includes(st.q)))
       .sort(K.sortEvents);
   }
@@ -138,7 +142,7 @@
         <td class="hide-m">${K.timeText(e)}</td>
         <td><strong>${K.esc(e.title)}</strong> ${e.series_id ? '<span class="ser">Serie</span>' : ''}
           ${e.unchecked ? `<br><span class="flag">ungeprüft</span> <span class="note">${K.esc(e.note || '')}</span>` : ''}</td>
-        <td><span class="gdot" style="background:${color(e.grp)}"></span>${glabel(e.grp)}</td>
+        <td>${dot(e.grp)}${glabel(e.grp)}</td>
         <td class="hide-m">${K.esc(e.location || '')}</td>
         <td class="acts">
           <button class="btn small" data-act="dup" data-id="${e.id}" title="Duplizieren">⧉</button>
@@ -165,7 +169,7 @@
       const h = hol[ds] || {};
       cells += `<div class="cell ${K.wd(ds) % 6 === 0 ? 'we' : ''} ${h.ferien ? 'ferien' : ''} ${h.feiertag ? 'feiertag' : ''}" data-day="${ds}">
         <span class="num">${d}</span>${h.feiertag ? `<span class="hn">${K.esc(h.feiertag)}</span>` : ''}
-        ${(byDay[ds] || []).map(e => `<span class="e ${e.unchecked ? 'uc' : ''}" draggable="true" data-id="${e.id}" style="--c:${color(e.grp)}" title="${K.esc(e.title)}${e.unchecked ? ' (ungeprüft)' : ''}">${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${K.esc(e.title)}</span>`).join('')}
+        ${(byDay[ds] || []).map(e => `<span class="e ${e.unchecked ? 'uc' : ''}${color2(e.grp) !== color(e.grp) ? ' duo' : ''}" draggable="true" data-id="${e.id}" style="--c:${color(e.grp)};--c2:${color2(e.grp)}" title="${K.esc(e.title)}${e.unchecked ? ' (ungeprüft)' : ''}">${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${K.esc(e.title)}</span>`).join('')}
         <button class="add" data-add="${ds}" title="Neuer Termin an diesem Tag">＋</button></div>`;
     }
     $('#tab-monat').innerHTML = `<div class="mnav">
@@ -182,7 +186,7 @@
         list.map(s => {
           const n = active().filter(e => e.series_id === s.id).length;
           const ex = JSON.parse(s.exdates || '[]');
-          return `<tr class="clickable" data-series="${s.id}"><td><span class="gdot" style="background:${color(s.grp)}"></span><strong>${K.esc(s.title)}</strong></td>
+          return `<tr class="clickable" data-series="${s.id}"><td>${dot(s.grp)}<strong>${K.esc(s.title)}</strong></td>
             <td>${ruleText(JSON.parse(s.rule))}${s.start_time ? ', ' + s.start_time + ' Uhr' : ''}</td>
             <td>${K.fmtShort(s.from_date)} – ${K.fmtLong(s.until_date)}</td><td>${n}</td>
             <td>${ex.map(K.fmtShort).join(', ') || '–'}</td></tr>`;
