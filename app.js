@@ -13,7 +13,6 @@
     key: params.get('k') || saved.k || '',
     sel: params.has('g') ? parseSel(params.get('g')) : (saved.g ? parseSel(saved.g) : K.PRESETS.alles.groups.slice()),
     design: String(C.DESIGN || 1), // festes Design (config.js)
-    ferien: params.has('f') ? params.get('f') === '1' : (saved.f === undefined ? true : !!saved.f), // Ferien standardmäßig an
     panel: 'ansicht',
     events: [],
   };
@@ -26,10 +25,9 @@
   const selParam = () => (state.sel.length === K.SELECTABLE.length ? 'alle' : state.sel.join(',') || 'keine');
 
   function persist() {
-    try { localStorage.setItem(STORE, JSON.stringify({ k: state.key, g: selParam(), f: state.ferien ? 1 : 0, d: state.design, konf: 1 })); } catch { /* privat */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ k: state.key, g: selParam(), d: state.design, konf: 1 })); } catch { /* privat */ }
     const p = new URLSearchParams();
     p.set('k', state.key); p.set('g', selParam());
-    p.set('f', state.ferien ? '1' : '0');
     history.replaceState(null, '', location.pathname + '?' + p.toString());
   }
 
@@ -86,14 +84,13 @@
     $('#chips').innerHTML = K.GROUPS.map(g => g.always || g.derived
       ? `<span class="chip" ${g.derived ? `data-derived="${g.slug}"` : ''} style="${colors(g.slug)}">${K.esc(g.label)}${g.always ? ' <small>(immer)</small>' : ''}</span>`
       : `<button class="chip" data-g="${g.slug}" aria-pressed="false" style="${colors(g.slug)}">${K.esc(g.label)}</button>`).join('')
-      + '<button class="chip ferien" id="ferien" aria-pressed="false">Schulferien &amp; <b>Feiertage</b></button>';
+      + '<span class="chip ferien">Schulferien &amp; <b>Feiertage</b> <small>(immer)</small></span>';
     syncFilter();
   }
   function syncFilter() {
     const vis = K.visible(state.sel);
     document.querySelectorAll('.chip[data-g]').forEach(b => b.setAttribute('aria-pressed', String(state.sel.includes(b.dataset.g))));
     document.querySelectorAll('.chip[data-derived]').forEach(b => { b.hidden = !vis.has(b.dataset.derived); });
-    $('#ferien').setAttribute('aria-pressed', String(state.ferien));
     syncToggle();
     updateAbo();
   }
@@ -116,7 +113,6 @@
       const jump = e.target.closest('[data-month]');
       if (jump) document.getElementById('monat-' + jump.dataset.month).scrollIntoView({ block: 'start' });
     });
-    $('#ferien').addEventListener('click', () => { state.ferien = !state.ferien; changed(); });
     $('#filter-toggle').addEventListener('click', () => { $('#filter').classList.toggle('open'); syncToggle(); });
     $('#btn-pdf').addEventListener('click', makePdf);
     $('#btn-abo').addEventListener('click', () => showPanel(state.panel === 'abo' ? 'ansicht' : 'abo'));
@@ -165,7 +161,7 @@
   function render() {
     const cur = now.slice(0, 4) === String(YEAR) ? Number(now.slice(5, 7)) - 1 : -1;
     $('#jump').innerHTML = K.MONTHS.map((n, m) => `<button data-month="${m}" ${m === cur ? 'aria-current="date"' : ''} aria-label="${n}">${n.slice(0, 3)}</button>`).join('');
-    const hol = state.ferien ? K.holidayInfo(YEAR) : {};
+    const hol = K.holidayInfo(YEAR);
     const events = filtered();
     $('#view').innerHTML = '<div class="wall">' + K.MONTHS.map((n, m) =>
       `<section class="wm" id="monat-${m}"><h2>${n}</h2>${monthHtml(events, hol, m)}</section>`).join('') + '</div>';
@@ -245,7 +241,7 @@
       const vis = K.visible(state.sel);
       window.KAL_PDF.create({
         year: YEAR, title: C.TITLE, subtitle: C.SUBTITLE, events: filtered(),
-        holidays: state.ferien ? K.holidayInfo(YEAR) : null, logo, theme: K.DESIGNS[state.design].pdf,
+        holidays: K.holidayInfo(YEAR), logo, theme: K.DESIGNS[state.design].pdf,
         groups: K.GROUPS.filter(g => vis.has(g.slug)), allGroups: state.sel.length === K.SELECTABLE.length,
       });
       toast('PDF ist fertig ✓');
