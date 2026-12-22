@@ -149,7 +149,6 @@
       ? `${Number(e.start_date.slice(8))}.–${Number(e.end_date.slice(8))}.` : `${fmtShort(e.start_date)}–${fmtShort(e.end_date)}`;
     return short ? days : `${WD[wd(e.start_date)]}–${WD[wd(e.end_date)]} ${days}`;
   }
-  const untilText = e => `bis ${WD[wd(e.end_date)]} ${Number(e.end_date.slice(8))}. ${MONTHS[Number(e.end_date.slice(5, 7)) - 1]}`;
   /** Weiche Trennstellen in den üblichen zusammengesetzten Wörtern */
   const softHyphen = t => String(t).replace(/(Gemeinde|Erziehungs|Fußball|Freizeit|Frauen|Männer|Pastoren|Prediger|Jugend|Kinder|Wochen|Missions|Transnis|Konfe|Entde|Ober|Öster|Gaimers|Röt|Nürn|Ham|Land)(?=[a-zäöüß]{3,})/g, '$1\u00ad');
 
@@ -176,6 +175,6 @@
   window.KAL = { DESIGNS,
     GROUPS, SHARED, SELECTABLE, PRESETS, byslug, groupSlug, mapGroups, feedGroups, visible, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
-    eventDays, sortEvents, wallMonth, rangeText, untilText, softHyphen, esc, loadScript,
+    eventDays, sortEvents, wallMonth, rangeText, softHyphen, esc, loadScript,
   };
 })();

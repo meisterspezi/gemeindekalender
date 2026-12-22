@@ -110,14 +110,11 @@
     const tx = x + bar + 0.8;
     const place = K.placeText(e), title = K.softHyphen(e.title), ort = K.softHyphen(place);
     doc.setFont('helvetica', 'bold');
-    if (long) { // ab 3 Tagen: nur Pastell mit farbigem Rand; Titel, Zeitraum, Ende
+    if (long) { // ab 3 Tagen: nur Pastell mit farbigem Rand; Titel, Zeitraum, Ort
       const head = layout(doc, [title], iw, h * 0.55, max, min), hh = head.lines.length * head.lh + 1.2;
       doc.setTextColor(...DARK); drawLines(doc, head, tx, y + 0.9);
       doc.setFont('helvetica', 'normal');
-      const foot = n > 4 ? layout(doc, [K.untilText(e)], iw, rh * 1.6, max, min) : null;
-      const fh = foot ? foot.lines.length * foot.lh + 0.9 : 0;
-      drawLines(doc, layout(doc, [K.rangeText(e, item.lanes > 2)].concat(ort || []), iw, h - hh - fh - 0.8, max, min), tx, y + hh + 0.4);
-      if (foot) drawLines(doc, foot, tx, y + h - fh + 0.3);
+      drawLines(doc, layout(doc, [K.rangeText(e, item.lanes > 2)].concat(ort || []), iw, h - hh - 0.8, max, min), tx, y + hh + 0.4);
       return;
     }
     const text = title + (ort ? ` (${ort})` : ''), more = e.end_date && item.lanes < 3 ? [K.rangeText(e)] : [];
