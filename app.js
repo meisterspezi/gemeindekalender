@@ -216,7 +216,7 @@
 
   /** Schrift einzelner Termine verkleinern, bis der Text in den Block passt */
   function fitTexts() {
-    const MIN = 9.5;
+    const MIN = 8.5;
     const over = el => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
     document.querySelectorAll('.wblock').forEach(el => {
       el.style.fontSize = el.style.whiteSpace = '';
