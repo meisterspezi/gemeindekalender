@@ -2,8 +2,8 @@
 (function () {
   // Gruppenfarben: kräftig genug für weiße Schrift (Kontrast mind. 5:1); nur Gelb trägt dunkle Schrift (ink)
   const GROUPS = [
-    { slug: 'fuer-alle',        label: 'Für alle',              color: '#141416', always: true },
-    { slug: 'pastor',           label: 'Pastor & Überregional', color: '#5B6068' },
+    { slug: 'fuer-alle',        label: 'Freie-Baptisten-Termine', color: '#141416', always: true },
+    { slug: 'pastor',           label: 'Konferenzen',           color: '#5B6068' },
     { slug: 'kinder',           label: 'Kinder',                color: '#16763A' },
     { slug: 'jugend',           label: 'Jugend',                color: '#C24400' },
     { slug: 'kinder-jugend',    label: 'Kinder + Jugend',       color: '#FFD21F', ink: '#141416', derived: true },
@@ -19,9 +19,15 @@
     familie: { label: 'Familie', groups: ['pastor', 'kinder', 'jugend', 'ehepaare'] },
     alles: { label: 'Alles', groups: SELECTABLE.slice() },
   };
+  /** Gruppenname oder Kürzel -> Kürzel; frühere Namen gelten weiter (alte Excel-Dateien) */
+  const OLD_LABELS = { 'pastor & überregional': 'pastor', 'für alle': 'fuer-alle' };
+  function groupSlug(text) {
+    const n = String(text || '').trim().toLowerCase();
+    return OLD_LABELS[n] || (GROUPS.find(g => g.slug === n || g.label.toLowerCase() === n) || {}).slug || null;
+  }
   const byslug = Object.fromEntries(GROUPS.map(g => [g.slug, g]));
 
-  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Für alle und Kinder + Jugend) */
+  /** gewählte Gruppen -> sichtbare Gruppen (inkl. Freie-Baptisten-Termine und Kinder + Jugend) */
   function visible(selected) {
     const v = new Set(selected.filter(s => SELECTABLE.includes(s)));
     v.add('fuer-alle');
@@ -162,7 +168,7 @@
   };
 
   window.KAL = { DESIGNS,
-    GROUPS, SELECTABLE, PRESETS, byslug, visible, holidayInfo, FEIERTAGE, FERIEN,
+    GROUPS, SELECTABLE, PRESETS, byslug, groupSlug, visible, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
     eventDays, sortEvents, wallMonth, rangeText, untilText, softHyphen, esc, loadScript,
   };

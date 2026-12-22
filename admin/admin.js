@@ -470,7 +470,7 @@
           location: String(g('location') || '').trim() || null, description: String(g('description') || '').trim() || null,
           note: String(g('note') || '').trim() || null,
         };
-        o.ok = !!K.GROUPS.find(x => x.label.toLowerCase() === o.grp.toLowerCase() || x.slug === o.grp) && /^\d{4}-\d{2}-\d{2}$/.test(o.start_date || '');
+        o.ok = !!K.groupSlug(o.grp) && /^\d{4}-\d{2}-\d{2}$/.test(o.start_date || '');
         return o;
       });
       const years = [...new Set(importRows.map(r => (r.start_date || '').slice(0, 4)))];
@@ -494,7 +494,7 @@
       : `${importRows.length} Termine zusätzlich importieren.`;
     if (!await confirmDlg('Import starten?', text, { yes: 'Importieren' })) return;
     try {
-      const rows = importRows.map(({ ok, ...r }) => r);
+      const rows = importRows.map(({ ok, ...r }) => ({ ...r, grp: K.groupSlug(r.grp) }));
       const d = await api('POST', 'import', { rows, mode, year });
       toast(`Import fertig: ${d.count} Termine` + (d.removed ? `, ${d.removed} alte im Papierkorb` : '') + ' ✓', 6000);
       $('#imp-preview').innerHTML = ''; $('#imp-file').value = '';
