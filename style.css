@@ -123,7 +123,7 @@ button { cursor: pointer; }
   background: color-mix(in srgb, var(--c) 20%, #fff) !important; border-left: 3px solid var(--c);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--c);
 }
-.cell .e.duo { border-right: 3px solid var(--c2); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 20%, #fff) 50%, color-mix(in srgb, var(--c2) 20%, #fff) 50%) !important; }
+.cell .e.duo { border-right: 3px solid var(--c2); background: linear-gradient(120deg, color-mix(in srgb, var(--c) 20%, #fff) calc(50% - 1px), #fff calc(50% - 1px) calc(50% + 1px), color-mix(in srgb, var(--c2) 20%, #fff) calc(50% + 1px)) !important; }
 .cell .dots { display: none; gap: 3px; flex-wrap: wrap; }
 .cell .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: block; }
 .mlist { display: none; margin-top: 14px; }
@@ -166,8 +166,8 @@ button { cursor: pointer; }
 .wblock.long, .wblock.long.eng { justify-content: flex-start; padding: 0 0 4px; border-left-width: 6px; --tint: color-mix(in srgb, var(--c) 12%, #fff); --tint2: color-mix(in srgb, var(--c2) 13%, #fff); } /* große Blöcke: nur Pastell, Gruppenfarbe am Rand */
 .wblock.long .h { padding: 5px 4px 2px 5px; }
 .wblock.long .x { padding: 0 4px 0 5px; font-weight: 500; }
-/* Termine für zwei Gruppen: beide Farben nebeneinander */
-.wblock.duo { border-right: 9px solid var(--c2); background: linear-gradient(90deg, var(--tint) 50%, var(--tint2) 50%); }
+/* Termine für zwei Gruppen: beide Farben, schräg geteilt mit weißer Linie */
+.wblock.duo { border-right: 9px solid var(--c2); background: linear-gradient(120deg, var(--tint) calc(50% - 1.5px), #fff calc(50% - 1.5px) calc(50% + 1.5px), var(--tint2) calc(50% + 1.5px)); }
 .wblock.long.duo { border-right-width: 6px; }
 .wblock.half.duo { border-right-width: 4px; }
 @media (min-width: 1251px) and (max-width: 1450px) { .wblock { font-size: 12.5px; } }
