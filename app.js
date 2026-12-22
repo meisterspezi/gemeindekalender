@@ -142,6 +142,8 @@
   }
   const color = g => (K.byslug[g] || {}).color || '#888';
 
+  const withPlace = e => e.title + (e.location ? ` (${e.location})` : '');
+
   function render() {
     $('#legend').innerHTML = state.ferien ? '<span class="li"><i class="sw fer"></i> Schulferien Bayern</span><span class="li"><i class="sw fei"></i> Feiertag</span>' : '';
     renderYear();
@@ -166,11 +168,11 @@
           const h = hol[ds] || {};
           const evs = byDay[ds] || [];
           const cls = ['yd', w === 0 ? 'so' : w === 6 ? 'sa' : '', h.ferien ? 'ferien' : '', h.feiertag ? 'feiertag' : '', ds === now ? 'today' : ''].join(' ');
-          let inner = evs.slice(0, 2).map(e => `<span class="ye" style="--c:${color(e.grp)}" title="${K.esc(e.title)}">${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${K.esc(e.title)}</span>`).join('');
+          let inner = evs.slice(0, 2).map(e => `<span class="ye" style="--c:${color(e.grp)}" title="${K.esc(withPlace(e))}"><span class="yt">${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${K.esc(e.title)}</span>${K.placeText(e) ? `<span class="yo">(${K.esc(K.placeText(e))})</span>` : ''}</span>`).join('');
           if (evs.length > 2) inner += `<span class="ymore">+${evs.length - 2}</span>`;
           if (!evs.length && h.feiertag) inner = `<span class="yh">${K.esc(h.feiertag)}</span>`;
           else if (!evs.length && h.ferien && !labeled.has(h.ferien)) { labeled.add(h.ferien); inner = `<span class="yh">${K.esc(h.ferien)}</span>`; }
-          const tip = evs.map(e => `${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${e.title}`).concat(h.feiertag || [], h.ferien || []).join(' · ');
+          const tip = evs.map(e => `${e.start_time && e.start_date === ds ? e.start_time + ' ' : ''}${withPlace(e)}`).concat(h.feiertag || [], h.ferien || []).join(' · ');
           rows += `<div class="${cls}" title="${K.esc(tip)}"><b>${d}</b><i>${K.WD[w]}</i><span class="yev">${inner}</span></div>`;
         }
         cols += `<div class="ycol"><div class="ym">${K.MONTHS[m]}</div>${rows}</div>`;

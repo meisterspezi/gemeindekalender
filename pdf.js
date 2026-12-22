@@ -91,9 +91,12 @@
           doc.setFillColor(...c); doc.rect(tx, ly, 1, lh - 0.25, 'F');
           doc.setFont('helvetica', i === 0 && lines.length === 1 ? 'bold' : 'normal');
           doc.setFontSize(lines.length === 1 ? 6.6 : 5.6); doc.setTextColor(...INK);
-          let text = (e.start_time && e.start_date === ds ? e.start_time + ' ' : '') + e.title;
-          if (i === 1 && evs.length > 2) text += ` (+${evs.length - 2})`;
-          doc.text(fit(doc, text, tw - 2), tx + 1.6, ly + lh / 2 + (lines.length === 1 ? 0.95 : 0.8));
+          const text = (e.start_time && e.start_date === ds ? e.start_time + ' ' : '') + e.title;
+          // Ort und „+n“ bleiben immer lesbar, gekürzt wird nur der Titel
+          const place = K.placeText(e);
+          const tail = (place ? ` (${place})` : '') + (i === 1 && evs.length > 2 ? ` (+${evs.length - 2})` : '');
+          for (let fs = doc.getFontSize(); fs > 5.4 && doc.getTextWidth(text + tail) > tw - 2; fs -= 0.2) doc.setFontSize(fs - 0.2);
+          doc.text(fit(doc, text, tw - 2 - doc.getTextWidth(tail)) + tail, tx + 1.6, ly + lh / 2 + (lines.length === 1 ? 0.95 : 0.8));
         });
       }
     }
