@@ -7,7 +7,7 @@
     { slug: 'kinder',           label: 'Kinder',                color: '#16763A' },
     { slug: 'jugend',           label: 'Jugend',                color: '#C24400' },
     { slug: 'junge-erwachsene', label: 'Junge Erwachsene',      color: '#00729B' },
-    { slug: 'maenner',          label: 'Männer',                color: '#1B3CC4' },
+    { slug: 'maenner',          label: 'Männer',                color: '#14256E' },
     { slug: 'frauen',           label: 'Frauen',                color: '#C4124F' },
     { slug: 'mission',          label: 'Mission und Konferenzen', color: '#74492A', includes: ['pastor'] },
   ];
@@ -143,14 +143,8 @@
     }
     return items;
   }
-  /** Zeitraum eines mehrtägigen Termins: „Mo–Fr 17.–21.“, über den Monat hinaus „30.07.–02.08.“ */
-  function rangeText(e, short) {
-    const days = e.start_date.slice(0, 7) === e.end_date.slice(0, 7)
-      ? `${Number(e.start_date.slice(8))}.–${Number(e.end_date.slice(8))}.` : `${fmtShort(e.start_date)}–${fmtShort(e.end_date)}`;
-    return short ? days : `${WD[wd(e.start_date)]}–${WD[wd(e.end_date)]} ${days}`;
-  }
   /** Weiche Trennstellen in den üblichen zusammengesetzten Wörtern */
-  const softHyphen = t => String(t).replace(/(Gemeinde|Erziehungs|Fußball|Freizeit|Frauen|Männer|Pastoren|Prediger|Jugend|Kinder|Wochen|Missions|Transnis|Konfe|Entde|Ober|Öster|Gaimers|Röt|Nürn|Ham|Land)(?=[a-zäöüß]{3,})/g, '$1\u00ad');
+  const softHyphen = t => String(t).replace(/(Gemeinde|Erziehungs|Fußball|Freizeit|Frauen|Männer|Pastoren|Prediger|Jugend|Kinder|[Ww]ochen|Missions|Transnis|Konfe|Entde|Ober|Öster|Gaimers|Röt|Nürn|Ham|Land)(?=[a-zäöüß]{3,})/g, '$1\u00ad');
 
   const sortEvents = (a, b) => (a.start_date + (a.start_time || '00:00') + a.title).localeCompare(b.start_date + (b.start_time || '00:00') + b.title);
 
@@ -175,6 +169,6 @@
   window.KAL = { DESIGNS,
     GROUPS, SHARED, SELECTABLE, PRESETS, byslug, groupSlug, mapGroups, feedGroups, visible, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
-    eventDays, sortEvents, wallMonth, rangeText, softHyphen, esc, loadScript,
+    eventDays, sortEvents, wallMonth, softHyphen, esc, loadScript,
   };
 })();
