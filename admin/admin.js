@@ -79,7 +79,7 @@
   async function reload() {
     try {
       const d = await api('GET', 'data');
-      st.events = d.events; st.series = d.series; st.last = d.lastChange;
+      st.events = K.mapGroups(d.events); st.series = K.mapGroups(d.series); st.last = d.lastChange;
       render();
     } catch (err) { toast(err.message); }
   }
@@ -297,6 +297,7 @@
     e.preventDefault();
     const body = {};
     ['title', 'grp', 'start_date', 'end_date', 'start_time', 'end_time', 'location', 'description', 'note'].forEach(k => (body[k] = ef[k].value.trim() || null));
+    if (st.editing && body.grp === st.editing.grp) body.grp = st.editing.dbGrp; // unveränderte Gruppe nicht umschreiben
     body.unchecked = ef.unchecked.checked;
     if (ef.allday.checked) body.start_time = body.end_time = null;
     if (privacyCheck([body.title, body.location, body.description].join(' ')) &&

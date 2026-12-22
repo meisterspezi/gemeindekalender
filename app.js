@@ -18,14 +18,14 @@
   };
   function parseSel(s) {
     if (s === 'alle') return K.PRESETS.alles.groups.slice();
-    return String(s || '').split(',').filter(x => K.SELECTABLE.includes(x));
+    return [...new Set(String(s || '').split(',').map(K.groupSlug))].filter(x => K.SELECTABLE.includes(x));
   }
-  // Die Gruppe „Pastor & Überregional“ heißt jetzt „Konferenzen“: bei früher gespeicherter Auswahl einmalig einblenden
-  if (saved.g && !saved.konf && !state.sel.includes('pastor')) state.sel.push('pastor');
+  // „Mission und Konferenzen“ ist aus zwei Gruppen entstanden: bei früher gespeicherter Auswahl einmalig einblenden
+  if (saved.g && !saved.muk && !state.sel.includes('mission')) state.sel.push('mission');
   const selParam = () => (state.sel.length === K.SELECTABLE.length ? 'alle' : state.sel.join(',') || 'keine');
 
   function persist() {
-    try { localStorage.setItem(STORE, JSON.stringify({ k: state.key, g: selParam(), d: state.design, konf: 1 })); } catch { /* privat */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ k: state.key, g: selParam(), d: state.design, muk: 1 })); } catch { /* privat */ }
     const p = new URLSearchParams();
     p.set('k', state.key); p.set('g', selParam());
     history.replaceState(null, '', location.pathname + '?' + p.toString());
@@ -59,13 +59,13 @@
       if (r.status === 403) { $('#app').hidden = true; $('#actions').hidden = true; $('#nokey').hidden = false; return; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
-      state.events = d.events;
+      state.events = K.mapGroups(d.events);
       try { localStorage.setItem(STORE + ':cache', JSON.stringify({ t: Date.now(), events: d.events })); } catch { }
       $('#stand').textContent = '· Stand: ' + new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr';
     } catch (err) {
       const c = JSON.parse(localStorage.getItem(STORE + ':cache') || 'null');
       if (c) {
-        state.events = c.events;
+        state.events = K.mapGroups(c.events);
         $('#stand').textContent = '· Keine Verbindung – gespeicherter Stand vom ' + new Date(c.t).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
       } else {
         $('#view').innerHTML = '<p class="empty">Die Termine konnten nicht geladen werden. Bitte später erneut versuchen.</p>';
@@ -137,7 +137,8 @@
 
   // ---------------- Abo ----------------
   function feedUrl() {
-    return `${C.API}/kal/${encodeURIComponent(state.key)}.ics?g=${encodeURIComponent(selParam())}`;
+    const groups = selParam() === 'alle' ? 'alle' : K.feedGroups(state.sel).join(',') || 'keine';
+    return `${C.API}/kal/${encodeURIComponent(state.key)}.ics?g=${encodeURIComponent(groups)}`;
   }
   function updateAbo() {
     const vis = K.visible(state.sel);
