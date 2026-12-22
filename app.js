@@ -93,11 +93,17 @@
     syncToggle();
     updateAbo();
   }
+  /** Handy: Knopf in der Leiste und Auswahlblatt am unteren Rand */
   function syncToggle() {
-    const open = $('#filter').classList.contains('open');
-    $('#filter-toggle').setAttribute('aria-expanded', String(open));
-    $('#filter-toggle').textContent = open ? 'Gruppen schließen' : `Gruppen auswählen (${state.sel.length + 1} von ${K.SELECTABLE.length + 1} sichtbar)`;
+    const n = state.sel.length, all = n === K.SELECTABLE.length;
+    const btn = $('#filter-toggle');
+    btn.textContent = all ? 'Alle Gruppen' : n === 1 ? K.byslug[state.sel[0]].label : `${n} Gruppen`;
+    btn.classList.toggle('part', !all);
+    btn.setAttribute('aria-expanded', String($('#filter').classList.contains('open')));
+    btn.setAttribute('aria-label', `Gruppen auswählen, sichtbar: ${btn.textContent}`);
+    $('#sel-all').textContent = all ? 'Alle abwählen' : 'Alle auswählen';
   }
+  function openSheet(open) { $('#filter').classList.toggle('open', open); syncToggle(); }
 
   function bindUi() {
     document.addEventListener('click', e => {
@@ -112,7 +118,11 @@
       const jump = e.target.closest('[data-month]');
       if (jump) document.getElementById('monat-' + jump.dataset.month).scrollIntoView({ block: 'start' });
     });
-    $('#filter-toggle').addEventListener('click', () => { $('#filter').classList.toggle('open'); syncToggle(); });
+    $('#filter-toggle').addEventListener('click', () => openSheet(!$('#filter').classList.contains('open')));
+    $('#sheet-close').addEventListener('click', () => { openSheet(false); $('#filter-toggle').focus({ preventScroll: true }); });
+    $('#sheet-bg').addEventListener('click', () => openSheet(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape') openSheet(false); });
+    $('#sel-all').addEventListener('click', () => { state.sel = state.sel.length === K.SELECTABLE.length ? [] : K.SELECTABLE.slice(); changed(); });
     $('#btn-pdf').addEventListener('click', makePdf);
     $('#btn-abo').addEventListener('click', () => showPanel(state.panel === 'abo' ? 'ansicht' : 'abo'));
     $('#abo-back').addEventListener('click', () => showPanel('ansicht'));
@@ -127,7 +137,7 @@
 
   function showPanel(id) {
     state.panel = id;
-    $('#ansicht').hidden = id !== 'ansicht';
+    $('#ansicht').hidden = $('#jump').hidden = id !== 'ansicht';
     $('#abo').hidden = id !== 'abo';
     $('#btn-abo').setAttribute('aria-expanded', String(id === 'abo'));
     $('#btn-abo').textContent = id === 'abo' ? 'Zurück zum Kalender' : 'Aufs Handy holen';
