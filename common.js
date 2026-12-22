@@ -87,12 +87,12 @@
     if (!e.start_time) return e.end_date ? 'mehrtägig' : 'ganztägig';
     return e.end_time ? `${e.start_time}–${e.end_time} Uhr` : `${e.start_time} Uhr`;
   }
-  /** Ort für die Jahresansicht: Ingolstadt als „IN“. Eichstätt (Gemeindeort) wird nicht angezeigt,
+  /** Ort für die Jahresansicht: Ingolstadt als „IN“, Landshut als „LA“. Eichstätt (Gemeindeort) wird nicht angezeigt,
    *  außer beim JET-Wochenende („EI“), weil es an wechselnden Orten stattfindet */
   function placeText(e) {
     const p = String(e.location || '').trim();
     if (/^Eichstätt$/i.test(p)) return /^JET\b/.test(e.title) ? 'EI' : '';
-    return p.replace(/\bIngolstadt\b/g, 'IN');
+    return p.replace(/\bIngolstadt\b/g, 'IN').replace(/\bLandshut\b/g, 'LA');
   }
   function dateText(e) {
     if (e.end_date) return `${WD[wd(e.start_date)]} ${fmtShort(e.start_date)} – ${WD[wd(e.end_date)]} ${fmtShort(e.end_date)}`;
