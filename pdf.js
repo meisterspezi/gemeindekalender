@@ -1,11 +1,12 @@
 // PDF-Erzeugung im Browser (jsPDF): Jahresübersicht A4 quer (2 Halbjahre) + Terminliste
 (function () {
   const K = window.KAL;
-  const W = 297, H = 210, M = 8;
+  const W = 297, H = 210, M = 6;
   const BRAND = [29, 78, 95];
   const INK = [20, 20, 22];
   const MUTED = [77, 77, 85];
   const RED = [192, 0, 13];
+  const OFF = [125, 125, 133]; // ausgeblendete Gruppen in der Legende
   const FERIEN = [255, 224, 138];
 
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -20,15 +21,13 @@
 
   function header(doc, o, sub) {
     let tx = M;
-    if (o.logo) { try { doc.addImage(o.logo, 'PNG', M, 2.6, 12, 12); tx = M + 14.5; } catch (e) { /* ohne Logo */ } }
+    if (o.logo) { try { doc.addImage(o.logo, 'PNG', M, 3, 12, 12); tx = M + 14.5; } catch (e) { /* ohne Logo */ } }
     const th = o.theme || {};
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...(th.title || BRAND));
-    doc.text(`${o.title} – ${sub}`, tx, 11.2);
-    if (th.rule) { doc.setFillColor(...th.rule); doc.rect(tx, 13, 40, 0.8, 'F'); }
+    doc.text(`${o.title} – ${sub}`, tx, 7.8);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED);
-    const auswahl = o.allGroups ? 'alle Gruppen' : o.groups.map(g => g.label).join(', ');
-    doc.text(fit(doc, `${o.subtitle} · Auswahl: ${auswahl}`, 150), W - M, 8.5, { align: 'right' });
-    doc.text('Stand: ' + K.fmtLong(K.today()), W - M, 12.5, { align: 'right' });
+    doc.text(`${o.subtitle} · Stand: ${K.fmtLong(K.today())}`, W - M, 7.6, { align: 'right' });
+    legend(doc, o, tx, 13.6);
   }
 
   /** Text in Zeilen umbrechen: an Leerzeichen, Bindestrich, „/“ und weichen Trennstellen, notfalls im Wort */
@@ -71,65 +70,97 @@
     return r.lines.length * r.lh;
   }
 
-  function legend(doc, o, y) {
-    let x = M;
-    const size = 7;
-    const tag = (text, fill) => {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(size);
-      doc.setFillColor(...fill); doc.roundedRect(x, y - 2.3, 2.6, 2.6, 0.5, 0.5, 'F'); x += 3.6;
-      doc.setTextColor(...INK); doc.text(text, x, y);
-      x += doc.getTextWidth(text) + 4.5;
-    };
-    o.groups.forEach(g => tag(g.label, rgb(g.color)));
+  /** Legende im Kopf, zeigt zugleich den Filter: ausgeblendete Gruppen sind grau und durchgestrichen */
+  function legend(doc, o, x, y) {
+    doc.setFont('helvetica', 'bold');
+    const names = K.GROUPS.map(g => g.label), BOX = 4.4, GAP = 4.6;
+    let size = 9.5;
+    const total = () => { doc.setFontSize(size); return names.reduce((n, t) => n + BOX + 1.2 + doc.getTextWidth(t) + GAP, -GAP); };
+    while (size > 6 && total() > W - M - x) size -= 0.1;
+    K.GROUPS.forEach(g => {
+      const on = o.groups.includes(g), w = doc.getTextWidth(g.label);
+      if (on) { doc.setFillColor(...rgb(g.color)); doc.roundedRect(x, y - 3.1, BOX, 3.7, 0.6, 0.6, 'F'); }
+      else { doc.setDrawColor(...OFF); doc.setLineWidth(0.3); doc.roundedRect(x + 0.15, y - 2.95, BOX - 0.3, 3.4, 0.6, 0.6, 'S'); }
+      doc.setTextColor(...(on ? INK : OFF)); doc.text(g.label, x + BOX + 1.2, y);
+      if (!on) { doc.setLineWidth(0.4); doc.line(x + BOX + 0.6, y - 1.15, x + BOX + 1.8 + w, y - 1.15); }
+      x += BOX + 1.2 + w + GAP;
+    });
   }
 
-  /** heller Block mit farbigem Rand; bei zwei Gruppen beide Farben nebeneinander */
-  function box(doc, g, x, y, w, h) {
-    const c = rgb(g.color || '#666666'), BAR = 0.9;
-    doc.setFillColor(...tint(c, 0.84)); doc.rect(x, y, w, h, 'F');
-    if (g.color2) {
-      const c2 = rgb(g.color2);
-      doc.setFillColor(...tint(c2, 0.84)); doc.rect(x + w / 2, y, w / 2, h, 'F');
-      doc.setFillColor(...c2); doc.rect(x + w - BAR, y, BAR, h, 'F');
-    }
-    doc.setFillColor(...c); doc.rect(x, y, BAR, h, 'F');
-    return { left: BAR + 0.7, right: g.color2 ? BAR + 0.5 : 0.4 };
+  const WHITE = [255, 255, 255], DARK = [10, 10, 12];
+  /** Füllung eines Blocks; bei zwei Gruppen beide Farben nebeneinander */
+  function fill(doc, g, f, x, y, w, h) {
+    doc.setFillColor(...tint(rgb(g.color || '#666666'), 1 - f)); doc.rect(x, y, w, h, 'F');
+    if (g.color2) { doc.setFillColor(...tint(rgb(g.color2), 1 - f)); doc.rect(x + w / 2, y, w / 2, h, 'F'); }
+  }
+  function bars(doc, g, b, x, y, w, h) {
+    doc.setFillColor(...rgb(g.color || '#666666')); doc.rect(x, y, b, h, 'F');
+    if (g.color2) { doc.setFillColor(...rgb(g.color2)); doc.rect(x + w - b, y, b, h, 'F'); }
   }
 
   function event(doc, item, x0, y0, width, rh) {
-    const e = item.e, n = item.b - item.a + 1;
+    const e = item.e, n = item.b - item.a + 1, g = K.byslug[e.grp] || {}, long = n > 2;
     const x = x0 + item.left * width + 0.15, w = item.width * width - 0.3;
-    const y = y0 + (item.a - 1) * rh + 0.3, h = n * rh - 0.45;
-    const max = 7.6, min = 4.6;
-    const p = box(doc, K.byslug[e.grp] || {}, x, y, w, h), tx = x + p.left, iw = w - p.left - p.right;
+    const y = y0 + (item.a - 1 + (item.top || 0)) * rh + (item.top ? 0.15 : 0.25), h = (item.height || n) * rh - (item.height ? 0.35 : 0.4);
+    const max = 9.4, min = 5, time = !long && e.start_time;
+    const bar = time ? 0 : long ? 0.9 : 1.9;
+    fill(doc, g, 0.18, x, y, w, h);
+    if (bar) bars(doc, g, bar, x, y, w, h);
+    let iw = w - bar - 0.8 - (g.color2 && bar ? bar + 0.4 : 0.4);
+    const tx = x + bar + 0.8;
     const place = K.placeText(e), title = K.softHyphen(e.title), ort = K.softHyphen(place);
-    doc.setFont('helvetica', 'bold'); doc.setTextColor(...INK);
-    if (n > 2) { // ab 3 Tagen: Titel, Zeitraum, Ende
-      const head = layout(doc, [title], iw, h * 0.55, max, min);
-      const hh = 0.8 + drawLines(doc, head, tx, y + 0.8);
-      doc.setFont('helvetica', 'normal');
-      const foot = n > 4 ? layout(doc, [K.untilText(e)], iw, rh * 1.6, max - 0.6, min) : null;
+    doc.setFont('helvetica', 'bold');
+    if (long) { // ab 3 Tagen: Titel im Farbfeld, Zeitraum, Ende
+      const head = layout(doc, [title], iw, h * 0.55, max, min), hh = head.lines.length * head.lh + 1.8;
+      fill(doc, g, 1, x, y, w, hh);
+      doc.setTextColor(...WHITE); drawLines(doc, head, tx, y + 0.9);
+      doc.setTextColor(...DARK); doc.setFont('helvetica', 'normal');
+      const foot = n > 4 ? layout(doc, [K.untilText(e)], iw, rh * 1.6, max - 0.8, min) : null;
       const fh = foot ? foot.lines.length * foot.lh + 0.9 : 0;
       drawLines(doc, layout(doc, [K.rangeText(e, item.lanes > 2)].concat(ort || []), iw, h - hh - fh - 0.8, max - 0.4, min), tx, y + hh + 0.4);
       if (foot) drawLines(doc, foot, tx, y + h - fh + 0.3);
       return;
     }
-    const text = (e.start_time ? e.start_time + ' ' : '') + title + (ort ? ` (${ort})` : '');
-    const r = layout(doc, e.end_date && item.lanes < 3 ? [text, K.rangeText(e)] : [text], iw, h - 0.2, max, min);
+    const text = title + (ort ? ` (${ort})` : ''), more = e.end_date && item.lanes < 3 ? [K.rangeText(e)] : [];
+    if (g.color2 && time) { doc.setFillColor(...rgb(g.color2)); doc.rect(x + w - 1.6, y, 1.6, h, 'F'); iw -= 1.9; }
+    if (time) { // Uhrzeit weiß im Farbfeld, Titel daneben
+      const fs = item.height ? 6.6 : item.lanes > 1 ? 7.4 : 8.2;
+      doc.setFontSize(fs);
+      const bw = doc.getTextWidth('00:00') + 1.8;
+      const r = layout(doc, [text].concat(more), iw - bw, h - 0.1, max, min);
+      doc.setFillColor(...rgb(g.color)); doc.setTextColor(...WHITE);
+      if (item.lanes === 1 || (r.lines.length === 1 && r.fs >= 6.5)) {
+        doc.rect(x, y, bw, h, 'F'); doc.setFontSize(fs); doc.text(time, x + 0.9, y + h / 2 + fs * 0.125);
+        doc.setTextColor(...DARK); drawLines(doc, r, x + bw + 0.9, y + (h - r.lines.length * r.lh) / 2);
+        return;
+      }
+      // schmale Spur: Titel läuft unter der Uhrzeit weiter
+      const f = layout(doc, [`${time} ${text}`].concat(more), iw - 1.4, h - 0.3, 7.6, min), fy = y + (h - f.lines.length * f.lh) / 2, x1 = x + 2.1;
+      doc.setFontSize(f.fs);
+      const tw = doc.getTextWidth(time);
+      doc.rect(x, y, 1.4, h, 'F'); doc.rect(x + 1.3, y, tw + 1.3, fy - y + f.lh, 'F');
+      doc.text(time, x1, fy + 0.76 * f.lh);
+      doc.setTextColor(...DARK);
+      doc.text(f.lines[0].slice(time.length).trim(), x1 + tw + 1, fy + 0.76 * f.lh);
+      f.lines.slice(1).forEach((t, i) => doc.text(t, x1, fy + (i + 1.76) * f.lh));
+      return;
+    }
+    doc.setTextColor(...DARK);
+    const r = layout(doc, [text].concat(more), iw, h - 0.1, max, min);
     drawLines(doc, r, tx, y + (h - r.lines.length * r.lh) / 2);
   }
 
   function halfYear(doc, o, half) {
     header(doc, o, half === 0 ? '1. Halbjahr' : '2. Halbjahr');
-    const top = 16.5, headH = 6.5, bottom = H - 11.5, gap = 1.2;
+    const top = 17, headH = 6, bottom = H - 4.5, gap = 1.2;
     const cw = (W - 2 * M + gap) / 6, w = cw - gap;
     const rh = (bottom - top - headH) / 31;
     const th = o.theme || { mFill: INK, mInk: [255, 255, 255] };
     for (let c = 0; c < 6; c++) {
       const m = half * 6 + c, x = M + c * cw, y0 = top + headH;
       doc.setFillColor(...th.mFill); doc.rect(x, top, w, headH, 'F');
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...th.mInk);
-      doc.text(K.MONTHS[m], x + 1.8, top + 4.6);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...th.mInk);
+      doc.text(K.MONTHS[m], x + 1.8, top + 4.4);
       const items = K.wallMonth(o.events, o.year, m);
       const days = new Date(o.year, m + 1, 0).getDate();
       const labeled = new Set();
@@ -140,24 +171,23 @@
         if (wd === 0 || wd === 6) { doc.setFillColor(243, 243, 247); doc.rect(x, y, w, rh, 'F'); }
         if (hol.ferien) { doc.setFillColor(...FERIEN); doc.rect(x, y, 1.1, rh, 'F'); }
         doc.setDrawColor(222, 222, 228); doc.setLineWidth(0.12); doc.line(x, y, x + w, y);
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...(hol.feiertag ? RED : INK));
-        doc.text(String(d), x + 4.9, y + rh / 2 + 1, { align: 'right' });
-        doc.setFont('helvetica', wd === 0 || hol.feiertag ? 'bold' : 'normal'); doc.setFontSize(7);
-        doc.text(K.WD[wd], x + 5.6, y + rh / 2 + 0.95);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...(hol.feiertag ? RED : INK));
+        doc.text(String(d), x + 4.8, y + rh / 2 + 1.1, { align: 'right' });
+        doc.setFont('helvetica', wd === 0 || hol.feiertag ? 'bold' : 'normal'); doc.setFontSize(7.2);
+        doc.text(K.WD[wd], x + 5.2, y + rh / 2 + 1);
         if (items.some(i => i.a <= d && i.b >= d)) continue;
         let label = '';
         if (hol.feiertag) label = hol.feiertag;
         else if (hol.ferien && !labeled.has(hol.ferien)) { labeled.add(hol.ferien); label = hol.ferien; }
         if (label) {
-          doc.setFont('helvetica', hol.feiertag ? 'bold' : 'normal'); doc.setFontSize(6.6);
+          doc.setFont('helvetica', hol.feiertag ? 'bold' : 'normal'); doc.setFontSize(7.6);
           if (!hol.feiertag) doc.setTextColor(91, 71, 0);
-          doc.text(fit(doc, label, w - 11), x + 10.6, y + rh / 2 + 0.9);
+          doc.text(fit(doc, label, w - 10.4), x + 10, y + rh / 2 + 1);
         }
       }
-      items.forEach(i => event(doc, i, x + 9.8, y0, w - 10, rh));
+      items.forEach(i => event(doc, i, x + 9.2, y0, w - 9.4, rh));
       doc.setDrawColor(190, 190, 198); doc.setLineWidth(0.2); doc.rect(x, top, w, bottom - top, 'S');
     }
-    legend(doc, o, H - 5.6);
   }
 
   function list(doc, o) {
@@ -179,7 +209,6 @@
       const mon = e.start_date.slice(0, 7);
       const needMonth = mon !== lastMonth;
       if (y + rowH * (needMonth ? 2 : 1) > H - M - 4) {
-        legend(doc, o, H - M - 1.5);
         doc.addPage('a4', 'landscape'); page++; head();
       }
       if (needMonth) {
@@ -204,7 +233,6 @@
       });
       y += rowH;
     });
-    legend(doc, o, H - M - 1.5);
   }
 
   function create(o) {

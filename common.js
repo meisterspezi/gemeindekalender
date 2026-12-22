@@ -132,11 +132,9 @@
         while (x.lane + span < lanes && !group.some(z => z.lane === x.lane + span && z.a <= x.b && z.b >= x.a)) span++;
         x.lanes = lanes; x.left = x.lane / lanes; x.width = span / lanes;
       });
-      // Zwei eintägige Termine am selben Tag: Breite nach Textlänge aufteilen
-      if (lanes === 2 && group.length === 2 && group.every(x => x.a === x.b)) {
-        const len = x => x.e.title.length + placeText(x.e).length + (x.e.start_time ? 6 : 0);
-        const p = Math.min(.6, Math.max(.4, len(group[0]) / (len(group[0]) + len(group[1]))));
-        group[0].left = 0; group[0].width = p; group[1].left = p; group[1].width = 1 - p;
+      // Zwei eintägige Termine am selben Tag: untereinander in voller Breite (top/height als Anteil der Zeile)
+      if (group.length === 2 && group.every(x => x.a === x.b)) {
+        group.forEach((x, k) => { x.lanes = 1; x.left = 0; x.width = 1; x.top = k / 2; x.height = .5; });
       }
       i = j;
     }
