@@ -93,20 +93,9 @@
   }
   function syncFilter() {
     document.querySelectorAll('.chip[data-g]').forEach(b => b.setAttribute('aria-pressed', String(state.sel.includes(b.dataset.g))));
-    syncToggle();
+    $('#sel-all').textContent = state.sel.length === K.SELECTABLE.length ? 'Alle abwählen' : 'Alle auswählen';
     updateAbo();
   }
-  /** Handy: Knopf in der Leiste und Auswahlblatt am unteren Rand */
-  function syncToggle() {
-    const n = state.sel.length, all = n === K.SELECTABLE.length;
-    const btn = $('#filter-toggle');
-    btn.textContent = all ? 'Alle Gruppen' : n === 1 ? K.byslug[state.sel[0]].label : `${n} Gruppen`;
-    btn.classList.toggle('part', !all);
-    btn.setAttribute('aria-expanded', String($('#filter').classList.contains('open')));
-    btn.setAttribute('aria-label', `Gruppen auswählen, sichtbar: ${btn.textContent}`);
-    $('#sel-all').textContent = all ? 'Alle abwählen' : 'Alle auswählen';
-  }
-  function openSheet(open) { $('#filter').classList.toggle('open', open); syncToggle(); }
 
   function bindUi() {
     document.addEventListener('click', e => {
@@ -118,13 +107,12 @@
       }
       const block = e.target.closest('.wblock');
       if (block) toast(block.title, 6000); // voller Text, falls der Block wenig Platz hat
+      if (e.target.closest('#hoch')) scrollTo(0, 0);
       const jump = e.target.closest('[data-month]');
       if (jump) document.getElementById('monat-' + jump.dataset.month).scrollIntoView({ block: 'start' });
     });
-    $('#filter-toggle').addEventListener('click', () => openSheet(!$('#filter').classList.contains('open')));
-    $('#sheet-close').addEventListener('click', () => { openSheet(false); $('#filter-toggle').focus({ preventScroll: true }); });
-    $('#sheet-bg').addEventListener('click', () => openSheet(false));
-    addEventListener('keydown', e => { if (e.key === 'Escape') openSheet(false); });
+    // Handy: sind die Gruppen aus dem Bild, führt ein Knopf in der Monatsleiste zurück
+    new IntersectionObserver(([x]) => $('#jump').classList.toggle('mit-hoch', !x.isIntersecting)).observe($('#filter'));
     $('#sel-all').addEventListener('click', () => { state.sel = state.sel.length === K.SELECTABLE.length ? [] : K.SELECTABLE.slice(); changed(); });
     $('#btn-pdf').addEventListener('click', makePdf);
     $('#btn-abo').addEventListener('click', () => showPanel(state.panel === 'abo' ? 'ansicht' : 'abo'));
@@ -170,7 +158,7 @@
 
   function render() {
     const cur = now.slice(0, 4) === String(YEAR) ? Number(now.slice(5, 7)) - 1 : -1;
-    $('#jump').innerHTML = K.MONTHS.map((n, m) => `<button data-month="${m}" ${m === cur ? 'aria-current="date"' : ''} aria-label="${n}">${n.slice(0, 3)}</button>`).join('');
+    $('#jump').innerHTML = '<button class="hoch" id="hoch">↑ Gruppen</button>' + K.MONTHS.map((n, m) => `<button data-month="${m}" ${m === cur ? 'aria-current="date"' : ''} aria-label="${n}">${n.slice(0, 3)}</button>`).join('');
     const hol = K.holidayInfo(YEAR);
     const events = filtered();
     $('#view').innerHTML = '<div class="wall">' + K.MONTHS.map((n, m) =>
