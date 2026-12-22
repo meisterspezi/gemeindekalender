@@ -21,10 +21,12 @@
     if (s === 'alle') return K.PRESETS.alles.groups.slice();
     return String(s || '').split(',').filter(x => K.SELECTABLE.includes(x));
   }
+  // Die Gruppe „Pastor & Überregional“ heißt jetzt „Konferenzen“: bei früher gespeicherter Auswahl einmalig einblenden
+  if (saved.g && !saved.konf && !state.sel.includes('pastor')) state.sel.push('pastor');
   const selParam = () => (state.sel.length === K.SELECTABLE.length ? 'alle' : state.sel.join(',') || 'keine');
 
   function persist() {
-    try { localStorage.setItem(STORE, JSON.stringify({ k: state.key, g: selParam(), f: state.ferien ? 1 : 0, d: state.design })); } catch { /* privat */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ k: state.key, g: selParam(), f: state.ferien ? 1 : 0, d: state.design, konf: 1 })); } catch { /* privat */ }
     const p = new URLSearchParams();
     p.set('k', state.key); p.set('g', selParam());
     p.set('f', state.ferien ? '1' : '0');

@@ -3,7 +3,7 @@
   // Gruppenfarben: Apple-Systemfarben, „Für alle“ in Logo-Schwarz
   const GROUPS = [
     { slug: 'fuer-alle',        label: 'Für alle',              color: '#1D1D1F', always: true },
-    { slug: 'pastor',           label: 'Pastor & Überregional', color: '#8E8E93' },
+    { slug: 'pastor',           label: 'Konferenzen',           color: '#8E8E93' },
     { slug: 'kinder',           label: 'Kinder',                color: '#34C759' },
     { slug: 'jugend',           label: 'Jugend',                color: '#FF9500' },
     { slug: 'kinder-jugend',    label: 'Kinder + Jugend',       color: '#FFCC00', derived: true },
@@ -19,6 +19,12 @@
     familie: { label: 'Familie', groups: ['pastor', 'kinder', 'jugend', 'ehepaare'] },
     alles: { label: 'Alles', groups: SELECTABLE.slice() },
   };
+  /** Gruppenname oder Kürzel -> Kürzel; der frühere Name von „Konferenzen“ gilt weiter (alte Excel-Dateien) */
+  function groupSlug(text) {
+    const n = String(text || '').trim().toLowerCase();
+    if (n === 'pastor & überregional') return 'pastor';
+    return (GROUPS.find(g => g.slug === n || g.label.toLowerCase() === n) || {}).slug || null;
+  }
   const byslug = Object.fromEntries(GROUPS.map(g => [g.slug, g]));
 
   /** gewählte Gruppen -> sichtbare Gruppen (inkl. Für alle und Kinder + Jugend) */
@@ -114,7 +120,7 @@
   };
 
   window.KAL = { DESIGNS,
-    GROUPS, SELECTABLE, PRESETS, byslug, visible, holidayInfo, FEIERTAGE, FERIEN,
+    GROUPS, SELECTABLE, PRESETS, byslug, groupSlug, visible, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
     eventDays, sortEvents, esc, loadScript,
   };
