@@ -88,10 +88,14 @@
   }
 
   const WHITE = [255, 255, 255], DARK = [10, 10, 12];
-  /** Füllung eines Blocks; bei zwei Gruppen beide Farben nebeneinander */
+  /** Füllung eines Blocks; bei zwei Gruppen beide Farben, schräg geteilt mit weißer Linie */
   function fill(doc, g, f, x, y, w, h) {
     doc.setFillColor(...tint(rgb(g.color || '#666666'), 1 - f)); doc.rect(x, y, w, h, 'F');
-    if (g.color2) { doc.setFillColor(...tint(rgb(g.color2), 1 - f)); doc.rect(x + w / 2, y, w / 2, h, 'F'); }
+    if (!g.color2) return;
+    const d = Math.min(w, h * 0.577) / 2; // halber Versatz bei 30° Neigung
+    doc.setFillColor(...tint(rgb(g.color2), 1 - f));
+    doc.lines([[w / 2 - d, 0], [0, h], [-w / 2 - d, 0]], x + w / 2 + d, y, [1, 1], 'F', true);
+    doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.45); doc.line(x + w / 2 + d, y, x + w / 2 - d, y + h);
   }
   function bars(doc, g, b, x, y, w, h) {
     doc.setFillColor(...rgb(g.color || '#666666')); doc.rect(x, y, b, h, 'F');
