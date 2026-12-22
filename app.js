@@ -9,6 +9,8 @@
   try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { saved = {}; }
   const params = new URLSearchParams(location.search);
 
+  const GERAET = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? 'apple' : /Android/.test(navigator.userAgent) ? 'android' : 'computer';
+
   const state = {
     key: params.get('k') || saved.k || '',
     sel: params.has('g') ? parseSel(params.get('g')) : (saved.g ? parseSel(saved.g) : K.PRESETS.alles.groups.slice()),
@@ -126,11 +128,8 @@
     $('#sel-all').addEventListener('click', () => { state.sel = state.sel.length === K.SELECTABLE.length ? [] : K.SELECTABLE.slice(); changed(); });
     $('#btn-pdf').addEventListener('click', makePdf);
     $('#btn-abo').addEventListener('click', () => showPanel(state.panel === 'abo' ? 'ansicht' : 'abo'));
-    $('#abo-back').addEventListener('click', () => showPanel('ansicht'));
-    $('#abo-copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(feedUrl()); toast('Abo-Link kopiert ✓'); }
-      catch { prompt('Abo-Link zum Kopieren:', feedUrl()); }
-    });
+    document.querySelector(`.howto[data-geraet="${GERAET}"]`).hidden = false;
+    if (GERAET !== 'apple') { $('#abo-link').target = '_blank'; $('#abo-link').rel = 'noopener'; }
     let width = innerWidth;
     addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fitTexts(); } });
   }
@@ -147,17 +146,17 @@
   }
 
   // ---------------- Abo ----------------
+  // Apple öffnet Abos direkt (webcal), alle anderen Geräte abonnieren über Google Kalender
   function feedUrl() {
     const groups = selParam() === 'alle' ? 'alle' : K.feedGroups(state.sel).join(',') || 'keine';
     return `${C.API}/kal/${encodeURIComponent(state.key)}.ics?g=${encodeURIComponent(groups)}`;
   }
   function updateAbo() {
     const vis = K.visible(state.sel);
-    $('#abo-groups').textContent = K.GROUPS.filter(g => vis.has(g.slug)).map(g => g.label).join(', ');
+    $('#abo-groups').textContent = state.sel.length === K.SELECTABLE.length ? 'Alle Gruppen' : K.GROUPS.filter(g => vis.has(g.slug)).map(g => g.label).join(', ');
     const https = feedUrl();
     const webcal = https.replace(/^https?:/, 'webcal:');
-    $('#abo-webcal').href = webcal;
-    $('#abo-google').href = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal);
+    $('#abo-link').href = GERAET === 'apple' ? webcal : 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal);
     $('#abo-ics').href = https + '&download=1';
   }
 
