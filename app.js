@@ -83,8 +83,7 @@
   function buildFilter() {
     $('#chips').innerHTML = K.GROUPS.map(g => g.always || g.derived
       ? `<span class="chip" ${g.derived ? `data-derived="${g.slug}"` : ''} style="${colors(g.slug)}">${K.esc(g.label)}${g.always ? ' <small>(immer)</small>' : ''}</span>`
-      : `<button class="chip" data-g="${g.slug}" aria-pressed="false" style="${colors(g.slug)}">${K.esc(g.label)}</button>`).join('')
-      + '<span class="chip ferien">Schulferien &amp; <b>Feiertage</b> <small>(immer)</small></span>';
+      : `<button class="chip" data-g="${g.slug}" aria-pressed="false" style="${colors(g.slug)}">${K.esc(g.label)}</button>`).join('');
     syncFilter();
   }
   function syncFilter() {
