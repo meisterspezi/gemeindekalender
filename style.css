@@ -73,8 +73,8 @@ button { cursor: pointer; }
 .filter-h { font-weight: 700; font-size: .9rem; }
 .filter-toggle { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 3px 13px 3px 11px; border-radius: 999px; border: 1px solid #d3d3da; background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
-.chip::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.chip { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 3px 13px 3px 11px; border-radius: 999px; border: 1px solid #d3d3da; background: #fff; color: var(--ink); font-weight: 700; font-size: .88rem; }
+.chip::before { content: ""; flex: none; width: 15px; height: 15px; border-radius: 4px; background: var(--c); }
 .chip small { font-weight: 500; }
 .chip[aria-pressed="false"] { background: transparent; color: #62626a; }
 .chip[aria-pressed="false"]::before { background: none; box-shadow: inset 0 0 0 2px #a5a5ae; }
@@ -133,31 +133,43 @@ button { cursor: pointer; }
 .wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 7px; align-items: start; }
 .wm { background: #fff; border: 1px solid #dcdce2; border-radius: 12px; overflow: hidden; }
 .wm h2 { margin: 0; padding: 9px 10px 8px; font-size: 1.12rem; background: var(--mhead-bg); color: var(--mhead-ink); border-bottom: var(--mhead-line); }
-.wdays-list { position: relative; --row: 31px; }
-.wrow { height: var(--row); display: grid; grid-template-columns: 27px 26px minmax(0, 1fr); align-items: center; border-top: 1px solid #ededf1; }
-.wrow b { text-align: right; font-size: 15px; font-weight: 600; }
+.wdays-list { position: relative; --row: 36px; }
+.wrow { height: var(--row); display: grid; grid-template-columns: 25px 24px minmax(0, 1fr); align-items: center; border-top: 1px solid #ededf1; }
+.wrow b { text-align: right; font-size: 16px; font-weight: 700; }
 .wrow i { font-style: normal; font-size: 13px; padding-left: 5px; color: #4d4d55; }
-.wrow span { font-size: 12.5px; padding-left: 4px; color: #6b5a1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wrow span { font-size: 13.5px; padding-left: 4px; color: #6b5a1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wrow.sa, .wrow.so { background: #f5f5f8; }
 .wrow.so i { font-weight: 800; color: var(--ink); }
 .wrow.ferien { box-shadow: inset 4px 0 #ffe08a; }
 .wrow.feiertag b, .wrow.feiertag i, .wrow.feiertag span { color: #c0000d; font-weight: 700; }
 .wrow.none { border-color: transparent; }
 .wrow.today { outline: 3px solid var(--accent); outline-offset: -3px; }
-.wevs { position: absolute; inset: 0 2px 0 55px; pointer-events: none; }
+.wevs { position: absolute; inset: 0 2px 0 50px; pointer-events: none; }
 .wblock {
   position: absolute; pointer-events: auto; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: safe center;
-  --tint: color-mix(in srgb, var(--c) 15%, #fff);
-  padding: 0 4px 0 6px; border-left: 4px solid var(--c); border-radius: 4px; background: var(--tint); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.06;
+  --tint: color-mix(in srgb, var(--c) 17%, #fff); --tint2: color-mix(in srgb, var(--c2) 19%, #fff);
+  padding: 0 4px 0 6px; border-left: 9px solid var(--c); border-radius: 4px; background: var(--tint); color: #0c0c0e; font-size: 15px; font-weight: 700; line-height: 1.08;
   hyphens: auto; overflow-wrap: break-word;
 }
-.wblock .tm { font-weight: 500; }
-.wblock.long { justify-content: flex-start; padding: 5px 4px 4px 6px; }
-.wblock.long .x { padding-top: 3px; font-weight: 500; }
-.wblock.long .z { margin-top: auto; font-weight: 500; font-size: .92em; }
+.wblock.half { font-size: 13px; line-height: 1; } /* zwei Termine am selben Tag untereinander */
+/* Uhrzeit weiß im Farbfeld, Titel daneben; in schmalen Spuren (.fluss) läuft er darunter weiter */
+.wblock.zeit { padding: 0 3px 0 0; border-left: 0; }
+.wblock.zeit > div { display: flex; align-items: center; height: 100%; }
+.wblock .tm { align-self: stretch; display: flex; align-items: center; flex: none; margin-right: 5px; padding: 0 5px; background: var(--c); color: #fff; font-size: .9em; }
+.wblock .tx { min-width: 0; }
+.wblock.eng { border-left-width: 6px; padding-left: 4px; }
+.wblock.eng.zeit:not(.fluss) { border-left: 0; padding-left: 0; }
+.wblock.eng.fluss { border-left: 6px solid var(--c); padding: 0 2px 0 4px; hyphens: manual; }
+.wblock.fluss > div { display: block; height: auto; }
+.wblock.fluss .tm { display: inline-block; margin: 0 1px 1px -4px; padding: 0 3px 0 1px; border-radius: 0 3px 3px 0; font-size: 1em; }
+.wblock.long, .wblock.long.eng { justify-content: flex-start; padding: 0 0 4px; border-left-width: 4px; }
+.wblock.long .h { background: var(--c); color: #fff; padding: 5px 4px 6px; }
+.wblock.long .x { padding: 3px 4px 0 5px; font-weight: 600; }
+.wblock.long .z { margin-top: auto; padding-left: 5px; font-weight: 600; font-size: .92em; }
 /* Termine für Kinder und Jugend: beide Farben nebeneinander */
-.wblock.duo { border-right: 4px solid var(--c2); background: linear-gradient(90deg, var(--tint) 50%, color-mix(in srgb, var(--c2) 15%, #fff) 50%); }
-@media (min-width: 1251px) and (max-width: 1500px) { .wdays-list { --row: 36px; } }
+.wblock.duo { border-right: 9px solid var(--c2); background: linear-gradient(90deg, var(--tint) 50%, var(--tint2) 50%); }
+.wblock.long.duo { border-right-width: 4px; }
+.wblock.long.duo .h { background: linear-gradient(90deg, var(--c) 50%, var(--c2) 50%); }
 @media (max-width: 1250px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Abo */
@@ -222,8 +234,9 @@ button { cursor: pointer; }
   .jump button[aria-current] { background: var(--brand); color: #fff; }
   .wall { grid-template-columns: minmax(0, 1fr); }
   .wm { scroll-margin-top: 66px; }
-  .wdays-list { --row: 34px; }
-  .wblock { font-size: 15px; }
+  .wdays-list { --row: 38px; }
+  .wblock { font-size: 16.5px; }
+  .wblock.half { font-size: 14px; }
   .cell { min-height: 54px; padding: 4px; }
   .cell .e, .cell .hn, .cell .fn { display: none; }
   .cell .dots { display: flex; }
