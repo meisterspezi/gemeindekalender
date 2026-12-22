@@ -175,17 +175,29 @@ button { cursor: pointer; }
 
 /* Abo */
 .lead { font-size: 1.02rem; }
-.bigbtns { display: grid; gap: 10px; margin: 14px 0; }
+.wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 20px; }
+.weg { display: flex; flex-direction: column; padding: 16px; border: 2px solid #c9c9d1; border-radius: var(--radius); }
+.weg.auto { border-color: #16763a; background: #f1f8f4; }
+.weg h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.12rem; color: #4d4d55; }
+.weg.auto h3 { color: #16763a; }
+.weg svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.weg ul { list-style: none; margin: 12px 0 16px; padding: 0; }
+.weg li { padding: 4px 0 4px 30px; position: relative; }
+.weg li::before { position: absolute; left: 4px; font-weight: 800; }
+.weg .ja::before { content: "✓"; color: #16763a; }
+.weg .nein { color: #6a6a73; }
+.weg .nein::before { content: "✕"; color: #c0000d; }
+.weg .big { margin-top: auto; }
+.weg.auto .big { border-color: #16763a; background: #16763a; }
 .big {
   display: flex; align-items: center; justify-content: center; text-align: center; min-height: 60px; padding: 12px 16px;
   border-radius: var(--radius); border: 2px solid var(--brand); background: #fff; color: var(--brand);
   font-weight: 700; font-size: 1.05rem; text-decoration: none;
 }
 .big.primary { background: var(--brand); color: #fff; }
-.big.ghost { border-style: dashed; font-weight: 600; }
 .hint { color: var(--muted); font-size: .92rem; }
 .howto { border-top: 1px solid var(--line); padding: 10px 0; }
-.howto summary { font-weight: 700; font-size: 1.05rem; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.howto h3 { margin: 6px 0; font-size: 1.05rem; }
 .howto ol { padding-left: 1.3em; margin: 6px 0; }
 .howto li { margin-bottom: 6px; }
 
@@ -233,6 +245,7 @@ button { cursor: pointer; }
   .jump button { flex: none; min-height: 44px; padding: 0 13px; border: 1px solid #8d8d97; border-radius: 8px; background: #fff; font-weight: 700; }
   .jump button[aria-current] { background: var(--brand); color: #fff; }
   .wall { grid-template-columns: minmax(0, 1fr); }
+  .wahl { grid-template-columns: 1fr; }
   .wm { scroll-margin-top: 66px; }
   .wdays-list { --row: 38px; }
   .wblock { font-size: 14.5px; }
