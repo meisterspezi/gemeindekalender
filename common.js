@@ -76,6 +76,11 @@
     if (!e.start_time) return e.end_date ? 'mehrtägig' : 'ganztägig';
     return e.end_time ? `${e.start_time}–${e.end_time} Uhr` : `${e.start_time} Uhr`;
   }
+  /** Ort für die Jahresansicht: Ingolstadt als „IN“, Eichstätt (Gemeindeort) wird nicht angezeigt */
+  function placeText(e) {
+    const p = String(e.location || '').trim();
+    return !p || /^Eichstätt$/i.test(p) ? '' : p.replace(/\bIngolstadt\b/g, 'IN');
+  }
   function dateText(e) {
     if (e.end_date) return `${WD[wd(e.start_date)]} ${fmtShort(e.start_date)} – ${WD[wd(e.end_date)]} ${fmtShort(e.end_date)}`;
     return `${WD[wd(e.start_date)]} ${fmtShort(e.start_date)}`;
@@ -108,7 +113,7 @@
 
   window.KAL = { DESIGNS,
     GROUPS, SELECTABLE, PRESETS, byslug, visible, holidayInfo, FEIERTAGE, FERIEN,
-    WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText,
+    WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
     eventDays, sortEvents, esc, loadScript,
   };
 })();
