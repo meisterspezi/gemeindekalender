@@ -148,28 +148,30 @@ button { cursor: pointer; }
 .wblock {
   position: absolute; pointer-events: auto; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; justify-content: safe center;
   --tint: color-mix(in srgb, var(--c) 17%, #fff); --tint2: color-mix(in srgb, var(--c2) 19%, #fff);
-  padding: 0 4px 0 6px; border-left: 9px solid var(--c); border-radius: 4px; background: var(--tint); color: #0c0c0e; font-size: 15px; font-weight: 700; line-height: 1.08;
+  padding: 0 4px 0 6px; border-left: 9px solid var(--c); border-radius: 4px; background: var(--tint); color: #0c0c0e; font-size: 13px; font-weight: 700; line-height: 1.08;
   hyphens: auto; overflow-wrap: break-word;
 }
-.wblock.half { font-size: 13px; line-height: 1; } /* zwei Termine am selben Tag untereinander */
+.wblock.half { line-height: 1; } /* zwei Termine am selben Tag untereinander */
 /* Uhrzeit weiß im Farbfeld, Titel daneben; in schmalen Spuren (.fluss) läuft er darunter weiter */
 .wblock.zeit { padding: 0 3px 0 0; border-left: 0; }
 .wblock.zeit > div { display: flex; align-items: center; height: 100%; }
-.wblock .tm { align-self: stretch; display: flex; align-items: center; flex: none; margin-right: 5px; padding: 0 5px; background: var(--c); color: #fff; font-size: .9em; }
+.wblock .tm { align-self: stretch; display: flex; align-items: center; flex: none; margin-right: 5px; padding: 0 5px; background: var(--c); color: #fff; }
+.wblock.half .tm { margin-right: 3px; padding: 0 3px; }
 .wblock .tx { min-width: 0; }
 .wblock.eng { border-left-width: 6px; padding-left: 4px; }
 .wblock.eng.zeit:not(.fluss) { border-left: 0; padding-left: 0; }
 .wblock.eng.fluss { border-left: 6px solid var(--c); padding: 0 2px 0 4px; hyphens: manual; }
 .wblock.fluss > div { display: block; height: auto; }
-.wblock.fluss .tm { display: inline-block; margin: 0 1px 1px -4px; padding: 0 3px 0 1px; border-radius: 0 3px 3px 0; font-size: 1em; }
+.wblock.fluss .tm { display: inline-block; margin: 0 1px 1px -4px; padding: 0 3px 0 1px; border-radius: 0 3px 3px 0; }
 .wblock.long, .wblock.long.eng { justify-content: flex-start; padding: 0 0 4px; border-left-width: 6px; --tint: color-mix(in srgb, var(--c) 12%, #fff); --tint2: color-mix(in srgb, var(--c2) 13%, #fff); } /* große Blöcke: nur Pastell, Gruppenfarbe am Rand */
 .wblock.long .h { padding: 5px 4px 2px 5px; }
 .wblock.long .x { padding: 0 4px 0 5px; font-weight: 500; }
-.wblock.long .z { margin-top: auto; padding-left: 5px; font-weight: 500; font-size: .92em; }
+.wblock.long .z { margin-top: auto; padding-left: 5px; font-weight: 500; }
 /* Termine für zwei Gruppen: beide Farben nebeneinander */
 .wblock.duo { border-right: 9px solid var(--c2); background: linear-gradient(90deg, var(--tint) 50%, var(--tint2) 50%); }
 .wblock.long.duo { border-right-width: 6px; }
 .wblock.half.duo { border-right-width: 4px; }
+@media (min-width: 1251px) and (max-width: 1450px) { .wblock { font-size: 12.5px; } }
 @media (max-width: 1250px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Abo */
@@ -234,8 +236,7 @@ button { cursor: pointer; }
   .wall { grid-template-columns: minmax(0, 1fr); }
   .wm { scroll-margin-top: 66px; }
   .wdays-list { --row: 38px; }
-  .wblock { font-size: 16.5px; }
-  .wblock.half { font-size: 14px; }
+  .wblock { font-size: 14.5px; }
   .cell { min-height: 54px; padding: 4px; }
   .cell .e, .cell .hn, .cell .fn { display: none; }
   .cell .dots { display: flex; }

@@ -56,7 +56,7 @@
     const LH = 0.385; // Zeilenhöhe in mm je Punkt
     const at = fs => { doc.setFontSize(fs); const r = paras.map(p => wrap(doc, p, w)); return { fs, lh: fs * LH, lines: r.flatMap(x => x.lines), broken: r.some(x => x.broken) }; };
     if (paras.length === 1) {
-      for (let fs = max; fs >= max * 0.78; fs -= 0.1) { const r = at(fs); if (r.lines.length === 1 && r.lh <= h) return r; }
+      for (let fs = max; fs >= max * 0.92; fs -= 0.1) { const r = at(fs); if (r.lines.length === 1 && r.lh <= h) return r; }
     }
     for (let fs = max; fs >= min; fs -= 0.1) { const r = at(fs); if (!r.broken && r.lines.length * r.lh <= h) return r; }
     const r = at(min); // letzte Rückfallstufe: abschneiden statt überlaufen
@@ -102,7 +102,7 @@
     const e = item.e, n = item.b - item.a + 1, g = K.byslug[e.grp] || {}, long = n > 2;
     const x = x0 + item.left * width + 0.15, w = item.width * width - 0.3;
     const y = y0 + (item.a - 1 + (item.top || 0)) * rh + (item.top ? 0.15 : 0.25), h = (item.height || n) * rh - (item.height ? 0.35 : 0.4);
-    const max = 9.4, min = 5, time = !long && e.start_time;
+    const max = 7.4, min = 5, /* einheitliche Schriftgröße, nur bei Platzmangel kleiner */ time = !long && e.start_time;
     const bar = time ? 0 : long ? 1.4 : 1.9;
     fill(doc, g, long ? 0.12 : 0.18, x, y, w, h);
     if (bar) bars(doc, g, bar, x, y, w, h);
@@ -114,16 +114,16 @@
       const head = layout(doc, [title], iw, h * 0.55, max, min), hh = head.lines.length * head.lh + 1.2;
       doc.setTextColor(...DARK); drawLines(doc, head, tx, y + 0.9);
       doc.setFont('helvetica', 'normal');
-      const foot = n > 4 ? layout(doc, [K.untilText(e)], iw, rh * 1.6, max - 0.8, min) : null;
+      const foot = n > 4 ? layout(doc, [K.untilText(e)], iw, rh * 1.6, max, min) : null;
       const fh = foot ? foot.lines.length * foot.lh + 0.9 : 0;
-      drawLines(doc, layout(doc, [K.rangeText(e, item.lanes > 2)].concat(ort || []), iw, h - hh - fh - 0.8, max - 0.4, min), tx, y + hh + 0.4);
+      drawLines(doc, layout(doc, [K.rangeText(e, item.lanes > 2)].concat(ort || []), iw, h - hh - fh - 0.8, max, min), tx, y + hh + 0.4);
       if (foot) drawLines(doc, foot, tx, y + h - fh + 0.3);
       return;
     }
     const text = title + (ort ? ` (${ort})` : ''), more = e.end_date && item.lanes < 3 ? [K.rangeText(e)] : [];
     if (g.color2 && time) { doc.setFillColor(...rgb(g.color2)); doc.rect(x + w - 1.6, y, 1.6, h, 'F'); iw -= 1.9; }
     if (time) { // Uhrzeit weiß im Farbfeld, Titel daneben
-      const fs = item.height ? 6.6 : item.lanes > 1 ? 7.4 : 8.2;
+      const fs = 7.2;
       doc.setFontSize(fs);
       const bw = doc.getTextWidth('00:00') + 1.8;
       const r = layout(doc, [text].concat(more), iw - bw, h - 0.1, max, min);
@@ -134,7 +134,7 @@
         return;
       }
       // schmale Spur: Titel läuft unter der Uhrzeit weiter
-      const f = layout(doc, [`${time} ${text}`].concat(more), iw - 1.4, h - 0.3, 7.6, min), fy = y + (h - f.lines.length * f.lh) / 2, x1 = x + 2.1;
+      const f = layout(doc, [`${time} ${text}`].concat(more), iw - 1.4, h - 0.3, max, min), fy = y + (h - f.lines.length * f.lh) / 2, x1 = x + 2.1;
       doc.setFontSize(f.fs);
       const tw = doc.getTextWidth(time);
       doc.rect(x, y, 1.4, h, 'F'); doc.rect(x + 1.3, y, tw + 1.3, fy - y + f.lh, 'F');
