@@ -159,9 +159,6 @@ button { cursor: pointer; }
 .ywide { position: relative; left: 50%; transform: translateX(-50%); width: min(1680px, calc(100vw - 32px)); }
 @media (min-width: 1300px) {
   .year { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .year.q { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .year.q .yd { font-size: .9rem; min-height: 30px; }
-  .year.q .ye { font-size: .82rem; }
   .yd { grid-template-columns: 24px 24px 1fr; min-height: 28px; font-size: .82rem; }
   .ye { font-size: .74rem; }
 }
@@ -169,7 +166,6 @@ button { cursor: pointer; }
 @media (max-width: 900px) { .yhint { display: block; } }
 .yscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; }
 .year { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 6px; min-width: 900px; }
-.year.q { grid-template-columns: repeat(3, minmax(200px, 1fr)); min-width: 600px; }
 .ycol { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
 .ym { background: var(--mhead-bg); color: var(--mhead-ink); border-bottom: var(--mhead-line); font-weight: 700; text-align: center; padding: 6px 0; }
 .yd { display: grid; grid-template-columns: 22px 22px 1fr; align-items: center; min-height: 26px; padding: 1px 4px; border-top: 1px solid #efebe2; font-size: .78rem; }
