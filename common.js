@@ -43,6 +43,15 @@
     return v;
   }
 
+  /** Gruppenauswahl aus der Adresse („alle“ oder Kürzel mit Komma) -> Liste wählbarer Gruppen */
+  function parseSelection(s) {
+    if (s === 'alle') return SELECTABLE.slice();
+    const list = String(s || '').split(',').map(groupSlug);
+    // frühere Einzelgruppe (z. B. „Ehepaare“): deren beide Gruppen wählen, falls noch keine davon gewählt ist
+    SHARED.forEach(x => { if (list.includes(x.slug) && !x.of.some(g => list.includes(g))) list.push(...x.of); });
+    return [...new Set(list)].filter(x => SELECTABLE.includes(x));
+  }
+
   // ---------- Feiertage & Schulferien Bayern (nur Anzeige) ----------
   // Quelle: Bayerisches Kultusministerium (km.bayern.de), Stand Nov. 2026
   const FEIERTAGE = {
@@ -167,7 +176,7 @@
   };
 
   window.KAL = { DESIGNS,
-    GROUPS, SHARED, SELECTABLE, PRESETS, byslug, groupSlug, mapGroups, feedGroups, visible, holidayInfo, FEIERTAGE, FERIEN,
+    GROUPS, SHARED, SELECTABLE, PRESETS, byslug, groupSlug, mapGroups, feedGroups, visible, parseSelection, holidayInfo, FEIERTAGE, FERIEN,
     WD, WDL, MONTHS, pad, iso, parse, addDays, wd, dayDiff, fmtShort, fmtLong, today, timeText, dateText, placeText,
     eventDays, sortEvents, wallMonth, softHyphen, esc, loadScript,
   };

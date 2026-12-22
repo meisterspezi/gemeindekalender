@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>FBG Kalender</title>
+  <meta name="theme-color" content="#ffffff">
+  <!-- iPhone und iPad: bewusst ohne Manifest, damit das Symbol die vollständige Adresse samt Zugangsschlüssel behält -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FBG Kalender">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="../style.css?v=20261222x">
+</head>
+<body class="cal pdfseite">
+  <header class="top">
+    <div class="wide brand">
+      <img src="../logo.png" class="logo" alt="Logo Freie Baptisten Eichstätt" width="64" height="64">
+      <div class="titles">
+        <h1 id="title">Gemeindekalender</h1>
+        <p class="eyebrow" id="stand">Kalender wird geladen …</p>
+      </div>
+      <nav class="actions" id="actions" aria-label="PDF" hidden>
+        <button class="action" id="btn-save">PDF speichern</button>
+        <button class="action primary" id="btn-share" hidden>PDF teilen</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wide" id="app">
+    <section class="card install" id="install" hidden>
+      <h2>Diesen Kalender als Symbol aufs Handy legen</h2>
+      <p>Ein Tipp auf das Symbol öffnet danach immer den aktuellen Kalender.</p>
+      <div data-geraet="iphone" hidden>
+        <ol>
+          <li>In Safari auf <strong>Teilen</strong> tippen
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>.
+            Nicht zu sehen? Dann zuerst auf die <strong>drei Punkte</strong> neben der Adresse.</li>
+          <li>Nach unten blättern und <strong>Zum Home-Bildschirm</strong> wählen.</li>
+          <li>Auf <strong>Hinzufügen</strong> tippen. Fertig.</li>
+        </ol>
+      </div>
+      <div data-geraet="android" hidden>
+        <button class="big primary" id="btn-install" hidden>Jetzt installieren</button>
+        <ol id="android-weg">
+          <li>In Chrome oben rechts auf die <strong>drei Punkte</strong> tippen.</li>
+          <li><strong>Zum Startbildschirm hinzufügen</strong> wählen.</li>
+          <li>Mit <strong>Installieren</strong> bestätigen. Fertig.</li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="hint tipp" id="tipp" hidden>Zum Vergrößern auf den Kalender tippen, noch einmal tippen zeigt wieder die ganze Seite.</p>
+    <div id="seiten"></div>
+    <p class="hint"><a id="zum-kalender" href="../">Zum Online-Kalender mit Gruppenauswahl</a></p>
+  </main>
+
+  <main class="wrap" id="nokey" hidden>
+    <div class="card">
+      <h2>Bitte den persönlichen Link verwenden</h2>
+      <p>Dieser Kalender ist nur über den Link erreichbar, den die Gemeinde verschickt hat. Bitte öffnen Sie genau diesen Link einmal,
+        zum Beispiel aus der E-Mail oder der Nachricht.</p>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../config.js?v=20261222x"></script>
+  <script src="../common.js?v=20261222x"></script>
+  <script src="../pdf.js?v=20261222x"></script>
+  <script src="../vendor/jspdf.umd.min.js"></script>
+  <script src="pdfjs/pdf.min.js"></script>
+  <script src="app.js?v=20261222x"></script>
+</body>
+</html>

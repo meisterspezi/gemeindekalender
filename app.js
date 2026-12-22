@@ -13,18 +13,11 @@
 
   const state = {
     key: params.get('k') || saved.k || '',
-    sel: params.has('g') ? parseSel(params.get('g')) : (saved.g ? parseSel(saved.g) : K.PRESETS.alles.groups.slice()),
+    sel: params.has('g') ? K.parseSelection(params.get('g')) : (saved.g ? K.parseSelection(saved.g) : K.PRESETS.alles.groups.slice()),
     design: String(C.DESIGN || 1), // festes Design (config.js)
     panel: 'ansicht',
     events: [],
   };
-  function parseSel(s) {
-    if (s === 'alle') return K.PRESETS.alles.groups.slice();
-    const list = String(s || '').split(',').map(K.groupSlug);
-    // frühere Einzelgruppe (z. B. „Ehepaare“): deren beide Gruppen wählen, falls noch keine davon gewählt ist
-    K.SHARED.forEach(x => { if (list.includes(x.slug) && !x.of.some(g => list.includes(g))) list.push(...x.of); });
-    return [...new Set(list)].filter(x => K.SELECTABLE.includes(x));
-  }
   // „Mission und Konferenzen“ ist aus zwei Gruppen entstanden: bei früher gespeicherter Auswahl einmalig einblenden
   if (saved.g && !saved.muk && !state.sel.includes('mission')) state.sel.push('mission');
   const selParam = () => (state.sel.length === K.SELECTABLE.length ? 'alle' : state.sel.join(',') || 'keine');
@@ -146,6 +139,7 @@
     const webcal = https.replace(/^https?:/, 'webcal:');
     $('#abo-link').href = GERAET === 'apple' ? webcal : 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal);
     $('#abo-ics').href = https + '&download=1';
+    $('#abo-pdf').href = 'pdf/?' + new URLSearchParams({ k: state.key, g: selParam() });
   }
 
   // ---------------- Daten ----------------

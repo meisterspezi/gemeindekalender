@@ -200,6 +200,24 @@ button { cursor: pointer; }
 .howto ol { padding-left: 1.3em; margin: 6px 0; }
 .howto li { margin-bottom: 6px; }
 
+.pdfkarte { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.pdfkarte > div { flex: 1 1 320px; }
+.pdfkarte p { margin: 0; }
+.pdfkarte .big { flex: 0 1 300px; }
+
+/* PDF-Seite (pdf/) */
+.pdfseite main { padding-top: 14px; }
+.blatt { overflow-x: auto; margin-bottom: 14px; background: #fff; box-shadow: var(--shadow); }
+.blatt canvas { display: block; width: 100%; height: auto; }
+.blatt.gross canvas { width: max(1500px, 100%); }
+.install h2 { margin-bottom: .3em; }
+.install p { margin: 0 0 8px; }
+.install ol { margin: 0; padding-left: 1.3em; }
+.install li { margin-bottom: 6px; }
+.install svg { width: 1.2em; height: 1.2em; vertical-align: -.2em; fill: none; stroke: #0a6cff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.install .big { width: 100%; }
+.tipp { margin: 0 0 8px; }
+
 /* Meldungen */
 #toast {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(150%);
@@ -240,6 +258,10 @@ button { cursor: pointer; }
   .jump button[aria-current] { background: var(--brand); color: #fff; }
   .wall { grid-template-columns: minmax(0, 1fr); }
   #abo { margin-top: 12px; }
+  .pdfkarte .big { flex: 1 1 100%; }
+  .pdfseite #app { padding: 10px 0 0; }
+  .pdfseite #app > .card { margin: 0 12px 12px; }
+  .pdfseite #app > .hint { margin: 0 12px 8px; }
   .wahl { grid-template-columns: 1fr; }
   .wm { scroll-margin-top: 66px; }
   .wdays-list { --row: 38px; }
